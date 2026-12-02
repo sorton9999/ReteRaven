@@ -231,7 +231,7 @@ namespace ReteCore
         /// Derived facts with mutable reference-type members should override this method to copy those members.
         /// </summary>
         /// <returns>A detached snapshot of this fact.</returns>
-        public virtual Fact Snapshot()
+        public virtual IFact Snapshot()
         {
             var snapshot = (Fact)MemberwiseClone();
             snapshot.PropertyChanged = null;

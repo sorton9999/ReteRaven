@@ -19,6 +19,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LogisticsEngine", "Logistic
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LogisticsSim", "LogisticsSim\LogisticsSim.csproj", "{6CAA3281-5CE5-49D8-B4F6-3618272375F8}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "AirportOperationsDemo", "AirportOperationsDemo", "{441E8616-02DD-4B3D-9045-A03C001D0379}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AirportOperationsSim", "AirportOperationsSim\AirportOperationsSim.csproj", "{80B56FFB-86DF-4554-A018-142A76B06212}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -53,6 +57,10 @@ Global
 		{6CAA3281-5CE5-49D8-B4F6-3618272375F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6CAA3281-5CE5-49D8-B4F6-3618272375F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6CAA3281-5CE5-49D8-B4F6-3618272375F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{80B56FFB-86DF-4554-A018-142A76B06212}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{80B56FFB-86DF-4554-A018-142A76B06212}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{80B56FFB-86DF-4554-A018-142A76B06212}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{80B56FFB-86DF-4554-A018-142A76B06212}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -60,6 +68,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{4A2D60BA-9667-451C-9900-217082845FAA} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{6CAA3281-5CE5-49D8-B4F6-3618272375F8} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{80B56FFB-86DF-4554-A018-142A76B06212} = {441E8616-02DD-4B3D-9045-A03C001D0379}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B93BEF12-78CD-465D-B2AA-CD4DA750BEAC}
