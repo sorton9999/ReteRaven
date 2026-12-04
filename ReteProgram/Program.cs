@@ -717,7 +717,7 @@ engineG.FireAll();
 Console.WriteLine($"Fire count G: {fireCountG}");  // Should print 1
 
 
-var engineH = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+var engineH = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
 int rule1Fires = 0;
 int rule2Fires = 0;
 

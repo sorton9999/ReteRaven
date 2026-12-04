@@ -295,8 +295,9 @@ namespace ReteEngine
         /// </summary>
         /// <param name="enableBetaNodeSharing">If true (default), rules with identical prefixes share nodes.</param>
         /// <param name="enableConditionTraceLogging">If true, condition trace logging is enabled.</param>
-        public ReteEngine(bool enableBetaNodeSharing = true, bool enableConditionTraceLogging = false)
-            : this(new ReteEngineOptions { EnableBetaNodeSharing = enableBetaNodeSharing, EnableConditionTraceLogging = enableConditionTraceLogging })
+        /// <param name="enableBetaNodeStatisticsTracking">If true (default), the beta-node registry collects cache hit/miss statistics.</param>
+        public ReteEngine(bool enableBetaNodeSharing = true, bool enableConditionTraceLogging = false, bool enableBetaNodeStatisticsTracking = false)
+            : this(new ReteEngineOptions { EnableBetaNodeSharing = enableBetaNodeSharing, EnableConditionTraceLogging = enableConditionTraceLogging, EnableBetaNodeStatisticsTracking = enableBetaNodeStatisticsTracking })
         {
         }
 
@@ -309,6 +310,7 @@ namespace ReteEngine
             ArgumentNullException.ThrowIfNull(options);
             _enableBetaNodeSharing = options.EnableBetaNodeSharing;
             EnableConditionTraceLogging = options.EnableConditionTraceLogging;
+            _betaNodeRegistry.EnableStatisticsTracking = options.EnableBetaNodeStatisticsTracking;
             _autoRefreshOnPropertyChanged = options.AutoRefreshOnPropertyChanged;
             _rollbackBoundaryMode = options.RollbackBoundaryMode;
             _rollbackConflictPolicy = options.RollbackConflictPolicy;
