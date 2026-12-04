@@ -16,6 +16,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using ReteCore;
+using ReteCore.Visualization;
 
 namespace ReteEngine
 {
@@ -1567,6 +1568,64 @@ namespace ReteEngine
             Console.WriteLine($"\n--- Rete Trace for Fact {fact} ---");
             _root.DebugPrint(fact, 0);
             Console.WriteLine("--- End Trace ---");
+        }
+
+        /// <summary>
+        /// Builds an exporter-agnostic graph model of the current Rete network, suitable for rendering with any 
+        /// <see cref="IReteGraphExporter"/> implementation (e.g. DOT, Mermaid, or HTML). Shared nodes - such as beta 
+        /// memories reused across multiple rules via Beta-Node Sharing - appear exactly once in the resulting 
+        /// model and are annotated with every rule name that flows through them. Each node also carries a 
+        /// point-in-time snapshot of its live fact/token count, and the model carries the current beta-node 
+        /// cache hit/miss statistics for exporters that choose to render them.
+        /// </summary>
+        /// <returns>A <see cref="ReteGraphModel"/> describing the current network structure.</returns>
+        public ReteGraphModel BuildNetworkGraph()
+        {
+            return ReteGraphWalker.Build(_root, _betaNodeRegistry.GetStatistics());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network using the supplied exporter.
+        /// </summary>
+        /// <param name="exporter">The exporter used to render the graph (e.g. <see cref="DotGraphExporter"/> or 
+        /// <see cref="MermaidGraphExporter"/>).</param>
+        /// <returns>The rendered graph as a string in the exporter's target format.</returns>
+        public string ExportNetworkGraph(IReteGraphExporter exporter)
+        {
+            ArgumentNullException.ThrowIfNull(exporter);
+            return exporter.Export(BuildNetworkGraph());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network as a Graphviz DOT digraph. The result can be written to a <c>.dot</c> 
+        /// file and rendered with Graphviz.
+        /// </summary>
+        /// <returns>A string containing the DOT representation of the network.</returns>
+        public string ExportNetworkToDot()
+        {
+            return ExportNetworkGraph(new DotGraphExporter());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network as a Mermaid flowchart. The result can be embedded directly in a 
+        /// Markdown document inside a <c>```mermaid</c> fence.
+        /// </summary>
+        /// <returns>A string containing the Mermaid representation of the network.</returns>
+        public string ExportNetworkToMermaid()
+        {
+            return ExportNetworkGraph(new MermaidGraphExporter());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network as a single, self-contained, interactive HTML document viewable in any 
+        /// web browser. The page renders a pannable/zoomable node-link diagram using the <c>vis-network</c> library 
+        /// (loaded from a CDN), with terminal nodes and nodes shared across multiple rules (e.g. via Beta-Node 
+        /// Sharing) visually highlighted and labeled.
+        /// </summary>
+        /// <returns>A string containing the complete HTML document.</returns>
+        public string ExportNetworkToHtml()
+        {
+            return ExportNetworkGraph(new HtmlGraphExporter());
         }
 
         /// <summary>

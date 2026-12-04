@@ -768,6 +768,10 @@ Console.WriteLine($"Blocked Fires: {blockedFires}");
 var statsH = engineH.GetBetaNodeRegistryStatistics();
 Console.WriteLine($"Total Cached Nodes: {statsH.ToString() ?? ""}");
 
+File.WriteAllText("networkH.html", engineH.ExportNetworkToHtml());
+File.WriteAllText("networkH.dot", engineH.ExportNetworkToDot());
+File.WriteAllText("networkH.mmd", engineH.ExportNetworkToMermaid());
+
 
 // Arrange
 var engineI = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
@@ -823,6 +827,10 @@ var statsI = engineI.GetBetaNodeRegistryStatistics();
 
 // Ensure that multiple hits were successfully logged as the compiler reused layers step-by-step
 Console.WriteLine($"Cache Hites: {statsI.ToString() ?? ""}");
+
+File.WriteAllText("networkI.html", engineI.ExportNetworkToHtml());
+File.WriteAllText("networkI.dot", engineI.ExportNetworkToDot());
+File.WriteAllText("networkI.mmd", engineI.ExportNetworkToMermaid());
 
 
 // AutoRetraction_WhenConditionFails_DerivedFactIsRemoved
@@ -1229,3 +1237,8 @@ else
 {
     Console.WriteLine("\n❌ FAILURE: Rollback failed to clear the fraudulent inventory state.");
 }
+File.WriteAllText("networkM.html", engineM.ExportNetworkToHtml());
+File.WriteAllText("networkM.dot", engineM.ExportNetworkToDot());
+File.WriteAllText("networkM.mmd", engineM.ExportNetworkToMermaid());
+// open network.html in any browser — interactive pan/zoom graph via vis-network (CDN)
+
