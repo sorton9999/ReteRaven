@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -26,10 +28,19 @@ namespace ReteCore
         private readonly List<IReteNode> _children = new();
         public IEnumerable<IReteNode> Successors => _children;
         public void AddSuccessor(IReteNode node) { node.Parent = this; _children.Add(node); }
-        public void Assert(object fact) => _children.ForEach(c => c.Assert(fact));
-        public void Retract(object fact) => _children.ForEach(c => c.Retract(fact));
+        public void Assert(object fact)
+        {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, fact);
+            _children.ForEach(c => c.Assert(fact));
+        }
+        public void Retract(object fact)
+        {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
+            _children.ForEach(c => c.Retract(fact));
+        }
         public void Refresh(object fact, string propertyName)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
             foreach (var child in _children)
             {
                 child.Refresh(fact, propertyName);

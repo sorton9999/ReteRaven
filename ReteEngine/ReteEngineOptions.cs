@@ -25,8 +25,8 @@ namespace ReteEngine
         /// <summary>
         /// Gets or sets whether the beta-node registry collects aggregate and per-node cache
         /// hit/miss statistics (used by <see cref="ReteEngine.GetBetaNodeRegistryStatistics"/> and the
-        /// network visualizer). Enabled by default. Disable in performance-sensitive, long-running
-        /// scenarios where these diagnostics are not needed.
+        /// network visualizer). Disabled by default; enable it when you want cache hit/miss
+        /// diagnostics, at the cost of a small amount of bookkeeping per node lookup.
         /// </summary>
         public bool EnableBetaNodeStatisticsTracking { get; init; } = false;
 

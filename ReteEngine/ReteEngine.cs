@@ -295,7 +295,7 @@ namespace ReteEngine
         /// </summary>
         /// <param name="enableBetaNodeSharing">If true (default), rules with identical prefixes share nodes.</param>
         /// <param name="enableConditionTraceLogging">If true, condition trace logging is enabled.</param>
-        /// <param name="enableBetaNodeStatisticsTracking">If true (default), the beta-node registry collects cache hit/miss statistics.</param>
+        /// <param name="enableBetaNodeStatisticsTracking">If true, the beta-node registry collects cache hit/miss statistics. Default is false.</param>
         public ReteEngine(bool enableBetaNodeSharing = true, bool enableConditionTraceLogging = false, bool enableBetaNodeStatisticsTracking = false)
             : this(new ReteEngineOptions { EnableBetaNodeSharing = enableBetaNodeSharing, EnableConditionTraceLogging = enableConditionTraceLogging, EnableBetaNodeStatisticsTracking = enableBetaNodeStatisticsTracking })
         {

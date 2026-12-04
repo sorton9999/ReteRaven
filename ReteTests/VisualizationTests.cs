@@ -1,4 +1,4 @@
-//-----------------------------------------------------------------------
+﻿//-----------------------------------------------------------------------
 // <copyright file="VisualizationTests.cs">
 //     Copyright (c) Steven Orton. All rights reserved.
 //     Licensed under the GNU Lesser General Public License v2.1.
@@ -27,7 +27,7 @@ namespace ReteTests
 
         public VisualizationTests()
         {
-            _engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            _engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
         }
 
         public void Dispose()

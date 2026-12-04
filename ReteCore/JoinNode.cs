@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -208,14 +210,24 @@ namespace ReteCore
             {
                 var output = new Token(left, _nextName, right);
                 _matches.Add(new JoinMatch(left, right, output));
+                if (NetworkActivity.Enabled)
+                {
+                    NetworkActivity.Link(left, output);
+                    NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, output);
+                }
                 foreach (var successor in _successors)
                 {
                     successor.Assert(output);
                 }
             }
+            else if (!isMatch && existingMatch == null)
+            {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinMiss, this, left);
+            }
             else if (!isMatch && existingMatch != null)
             {
                 _matches.Remove(existingMatch);
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, existingMatch.Output);
                 foreach (var successor in _successors)
                 {
                     successor.Retract(existingMatch.Output);

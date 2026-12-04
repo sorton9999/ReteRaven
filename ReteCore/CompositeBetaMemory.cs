@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -87,6 +89,7 @@ namespace ReteCore
                 if (!_supportedMatches.ContainsKey(token))
                 {
                     _supportedMatches[token] = 1;
+                    if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, token);
                     // First time seeing this match: Propagate to next node (And/Then)
                     foreach (var successor in _successors)
                     {
@@ -118,6 +121,7 @@ namespace ReteCore
                 {
                     // Last branch supporting this match is gone: Remove and propagate
                     _supportedMatches.Remove(token);
+                    if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, token);
                     foreach (var successor in _successors)
                     {
                         successor.Retract(fact);
@@ -143,6 +147,7 @@ namespace ReteCore
         public void Refresh(object fact, string propertyName)
         {
             // Propagate the refresh to all active branches
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
             foreach (var successor in _successors)
             {
                 successor.Refresh(fact, propertyName);

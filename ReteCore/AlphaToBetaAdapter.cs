@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -100,6 +102,11 @@ namespace ReteCore
         {
             // Wrap the single fact into the first Token of a potential chain
             var initialToken = new Token(_factName, fact);
+            if (NetworkActivity.Enabled)
+            {
+                NetworkActivity.Link(fact, initialToken);
+                NetworkActivity.Publish(NetworkActivityKind.Assert, this, initialToken);
+            }
             _betaMemory?.Assert(initialToken);
         }
 

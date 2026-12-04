@@ -13,6 +13,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -95,6 +97,7 @@ namespace ReteCore
         /// <param name="fact">The fact to evaluate and assert within the aggregation group.</param>
         public void Assert(object fact)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, fact);
             if (fact is Token leftToken)
             {
                 var matches = _rightInput.Facts
@@ -132,6 +135,7 @@ namespace ReteCore
         /// token for right retraction.</param>
         public void Retract(object fact)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
             if (fact is Token leftToken)
             {
                 // Left Retraction: The entire match parent path is broken
@@ -291,6 +295,11 @@ namespace ReteCore
 
             var newToken = new Token(leftToken, _outputVariableName, scalarResult);
             _lastPropagatedTokens[leftToken] = newToken;
+            if (NetworkActivity.Enabled)
+            {
+                NetworkActivity.Link(leftToken, newToken);
+                NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, newToken);
+            }
 
             foreach (var successor in _successors) { successor.Assert(newToken); }
         }
