@@ -23,6 +23,14 @@ namespace ReteEngine
         public bool EnableConditionTraceLogging { get; set; } = false;
 
         /// <summary>
+        /// Gets or sets whether the beta-node registry collects aggregate and per-node cache
+        /// hit/miss statistics (used by <see cref="ReteEngine.GetBetaNodeRegistryStatistics"/> and the
+        /// network visualizer). Enabled by default. Disable in performance-sensitive, long-running
+        /// scenarios where these diagnostics are not needed.
+        /// </summary>
+        public bool EnableBetaNodeStatisticsTracking { get; init; } = false;
+
+        /// <summary>
         /// Gets or sets whether the engine subscribes to INotifyPropertyChanged facts
         /// and refreshes the network automatically when those facts change.
         /// When disabled, callers must explicitly call Update or Refresh after a change.

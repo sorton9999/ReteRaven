@@ -16,6 +16,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using ReteCore;
+using ReteCore.Visualization;
 
 namespace ReteEngine
 {
@@ -294,8 +295,9 @@ namespace ReteEngine
         /// </summary>
         /// <param name="enableBetaNodeSharing">If true (default), rules with identical prefixes share nodes.</param>
         /// <param name="enableConditionTraceLogging">If true, condition trace logging is enabled.</param>
-        public ReteEngine(bool enableBetaNodeSharing = true, bool enableConditionTraceLogging = false)
-            : this(new ReteEngineOptions { EnableBetaNodeSharing = enableBetaNodeSharing, EnableConditionTraceLogging = enableConditionTraceLogging })
+        /// <param name="enableBetaNodeStatisticsTracking">If true (default), the beta-node registry collects cache hit/miss statistics.</param>
+        public ReteEngine(bool enableBetaNodeSharing = true, bool enableConditionTraceLogging = false, bool enableBetaNodeStatisticsTracking = false)
+            : this(new ReteEngineOptions { EnableBetaNodeSharing = enableBetaNodeSharing, EnableConditionTraceLogging = enableConditionTraceLogging, EnableBetaNodeStatisticsTracking = enableBetaNodeStatisticsTracking })
         {
         }
 
@@ -308,6 +310,7 @@ namespace ReteEngine
             ArgumentNullException.ThrowIfNull(options);
             _enableBetaNodeSharing = options.EnableBetaNodeSharing;
             EnableConditionTraceLogging = options.EnableConditionTraceLogging;
+            _betaNodeRegistry.EnableStatisticsTracking = options.EnableBetaNodeStatisticsTracking;
             _autoRefreshOnPropertyChanged = options.AutoRefreshOnPropertyChanged;
             _rollbackBoundaryMode = options.RollbackBoundaryMode;
             _rollbackConflictPolicy = options.RollbackConflictPolicy;
@@ -1567,6 +1570,87 @@ namespace ReteEngine
             Console.WriteLine($"\n--- Rete Trace for Fact {fact} ---");
             _root.DebugPrint(fact, 0);
             Console.WriteLine("--- End Trace ---");
+        }
+
+        /// <summary>
+        /// Builds an exporter-agnostic graph model of the current Rete network, suitable for rendering with any 
+        /// <see cref="IReteGraphExporter"/> implementation (e.g. DOT, Mermaid, or HTML). Shared nodes - such as beta 
+        /// memories reused across multiple rules via Beta-Node Sharing - appear exactly once in the resulting 
+        /// model and are annotated with every rule name that flows through them. Each node also carries a 
+        /// point-in-time snapshot of its live fact/token count and, for nodes managed by the beta-node cache, its 
+        /// own individual cache hit/miss counts; the model carries the current beta-node cache hit/miss summary 
+        /// statistics for exporters that choose to render them; and each terminal node carries a point-in-time 
+        /// count of how many times its rule has fired (derived from the agenda's recorded "ActivationCompleted" 
+        /// activity).
+        /// </summary>
+        /// <returns>A <see cref="ReteGraphModel"/> describing the current network structure.</returns>
+        public ReteGraphModel BuildNetworkGraph()
+        {
+            return ReteGraphWalker.Build(
+                _root,
+                _betaNodeRegistry.GetStatistics(),
+                GetRuleFireCounts(),
+                _betaNodeRegistry.GetNodeHitMissStatistics());
+        }
+
+        /// <summary>
+        /// Computes, for every rule that has completed at least one activation, the number of times it has 
+        /// fired, by counting "ActivationCompleted" entries in the agenda's retained activity log. Note that 
+        /// the activity log retains at most the most recent 1,000 records across all agenda groups, so fire 
+        /// counts for very long-running sessions with many distinct rules may undercount older activity that 
+        /// has since been evicted from the log.
+        /// </summary>
+        /// <returns>A mapping from rule name to its recorded fire count.</returns>
+        private Dictionary<string, int> GetRuleFireCounts()
+        {
+            return _agenda.GroupActivityLog
+                .Where(record => record.Activity == "ActivationCompleted" && record.RuleName != null)
+                .GroupBy(record => record.RuleName!)
+                .ToDictionary(group => group.Key, group => group.Count());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network using the supplied exporter.
+        /// </summary>
+        /// <param name="exporter">The exporter used to render the graph (e.g. <see cref="DotGraphExporter"/> or 
+        /// <see cref="MermaidGraphExporter"/>).</param>
+        /// <returns>The rendered graph as a string in the exporter's target format.</returns>
+        public string ExportNetworkGraph(IReteGraphExporter exporter)
+        {
+            ArgumentNullException.ThrowIfNull(exporter);
+            return exporter.Export(BuildNetworkGraph());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network as a Graphviz DOT digraph. The result can be written to a <c>.dot</c> 
+        /// file and rendered with Graphviz.
+        /// </summary>
+        /// <returns>A string containing the DOT representation of the network.</returns>
+        public string ExportNetworkToDot()
+        {
+            return ExportNetworkGraph(new DotGraphExporter());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network as a Mermaid flowchart. The result can be embedded directly in a 
+        /// Markdown document inside a <c>```mermaid</c> fence.
+        /// </summary>
+        /// <returns>A string containing the Mermaid representation of the network.</returns>
+        public string ExportNetworkToMermaid()
+        {
+            return ExportNetworkGraph(new MermaidGraphExporter());
+        }
+
+        /// <summary>
+        /// Exports the current Rete network as a single, self-contained, interactive HTML document viewable in any 
+        /// web browser. The page renders a pannable/zoomable node-link diagram using the <c>vis-network</c> library 
+        /// (loaded from a CDN), with terminal nodes and nodes shared across multiple rules (e.g. via Beta-Node 
+        /// Sharing) visually highlighted and labeled.
+        /// </summary>
+        /// <returns>A string containing the complete HTML document.</returns>
+        public string ExportNetworkToHtml()
+        {
+            return ExportNetworkGraph(new HtmlGraphExporter());
         }
 
         /// <summary>
