@@ -70,11 +70,30 @@ namespace ReteCore
         private int _aggregationNodeCacheMisses = 0;
         private int _groupByNodeCacheHits = 0;
         private int _groupByNodeCacheMisses = 0;
+        /// <summary>
+        /// Tracks hit/miss counts per physical cached node instance (e.g. a specific BetaMemory or JoinNode), 
+        /// rather than aggregated per cache-type as the counters above do. This allows callers - such as the 
+        /// network visualizer - to pinpoint exactly which shared node is responsible for a cache's overall hit 
+        /// rate, instead of only seeing an aggregate percentage for the whole cache.
+        /// </summary>
+        private readonly Dictionary<IReteNode, (int Hits, int Misses)> _nodeHitMissCounts = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>
         /// Controls whether the registry writes diagnostic Console.WriteLine trace messages. Disabled by default.
         /// </summary>
         public bool EnableConsoleTraceLogging { get; set; }
+
+        /// <summary>
+        /// Records a cache hit or miss against the physical node instance that was returned to the caller, so 
+        /// that per-node hit/miss statistics can be reported later (e.g. by <see cref="GetNodeHitMissStatistics"/>).
+        /// </summary>
+        /// <param name="node">The physical node instance that was reused (hit) or newly created (miss).</param>
+        /// <param name="wasHit">True if an existing node was reused; false if a new node was created.</param>
+        private void RecordNodeHitOrMiss(IReteNode node, bool wasHit)
+        {
+            _nodeHitMissCounts.TryGetValue(node, out var counts);
+            _nodeHitMissCounts[node] = wasHit ? (counts.Hits + 1, counts.Misses) : (counts.Hits, counts.Misses + 1);
+        }
 
         /// <summary>
         /// Retrieves or creates a BetaMemory node for a given pattern at a given point in the network.
@@ -93,6 +112,7 @@ namespace ReteCore
             if (_betaMemoryCache.TryGetValue(key, out var beta))
             {
                 _betaMemoryCacheHits++;
+                RecordNodeHitOrMiss(beta, wasHit: true);
                 if (EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[BetaRegistry] Cache HIT: {patternSignature}");
@@ -103,6 +123,7 @@ namespace ReteCore
             beta = new BetaMemory();
             _betaMemoryCache[key] = beta;
             _betaMemoryCacheMisses++;
+            RecordNodeHitOrMiss(beta, wasHit: false);
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine($"[BetaRegistry] Cache MISS (created new): {patternSignature}");
@@ -139,6 +160,7 @@ namespace ReteCore
             if (_joinNodeCache.TryGetValue(key, out var pair))
             {
                 _joinNodeCacheHits++;
+                RecordNodeHitOrMiss(pair.Item1, wasHit: true);
                 if (EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[BetaRegistry] Join HIT: {joinSignature}");
@@ -154,6 +176,7 @@ namespace ReteCore
 
             _joinNodeCache[key] = pair;
             _joinNodeCacheMisses++;
+            RecordNodeHitOrMiss(join, wasHit: false);
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine($"[BetaRegistry] Join MISS (created new): {joinSignature}");
@@ -179,6 +202,7 @@ namespace ReteCore
             if (_notNodeCache.TryGetValue(key, out var pair))
             {
                 _notNodeCacheHits++;
+                RecordNodeHitOrMiss(pair.notNode, wasHit: true);
                 if (EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[BetaRegistry] Join HIT: {joinSignature}");
@@ -193,6 +217,7 @@ namespace ReteCore
             pair = (notNode, betaMemory);
             _notNodeCache[key] = pair;
             _notNodeCacheMisses++;
+            RecordNodeHitOrMiss(notNode, wasHit: false);
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine($"[BetaRegistry] Join MISS (created new): {joinSignature}");
@@ -218,6 +243,7 @@ namespace ReteCore
             if (_filterNodeCache.TryGetValue(key, out var pair))
             {
                 _filterNodeCacheHits++;
+                RecordNodeHitOrMiss(pair.filterNode, wasHit: true);
                 if (EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[BetaRegistry] Filter HIT: {filterSignature}");
@@ -232,6 +258,7 @@ namespace ReteCore
             pair = (filterNode, betaMemory);
             _filterNodeCache[key] = pair;
             _filterNodeCacheMisses++;
+            RecordNodeHitOrMiss(filterNode, wasHit: false);
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine($"[BetaRegistry] Filter MISS (created new): {filterSignature}");
@@ -258,6 +285,7 @@ namespace ReteCore
             if (_aggregationNodeCache.TryGetValue(key, out var pair))
             {
                 _aggregationNodeCacheHits++;
+                RecordNodeHitOrMiss(pair.groupNode, wasHit: true);
                 if (EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[BetaRegistry] Group HIT: {groupSignature}");
@@ -278,6 +306,7 @@ namespace ReteCore
             pair = (groupNode, betaMemory);
             _aggregationNodeCache[key] = pair;
             _aggregationNodeCacheMisses++;
+            RecordNodeHitOrMiss(groupNode, wasHit: false);
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine($"[BetaRegistry] Group MISS (created new): {groupSignature}");
@@ -301,6 +330,7 @@ namespace ReteCore
             if (_groupByNodeCache.TryGetValue(key, out var pair))
             {
                 _groupByNodeCacheHits++;
+                RecordNodeHitOrMiss(pair.groupByNode, wasHit: true);
                 if (EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[BetaRegistry] GroupBy HIT: {groupBySignature}");
@@ -315,6 +345,7 @@ namespace ReteCore
             pair = (groupByNode, betaMemory);
             _groupByNodeCache[key] = pair;
             _groupByNodeCacheMisses++;
+            RecordNodeHitOrMiss(groupByNode, wasHit: false);
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine($"[BetaRegistry] GroupBy MISS (created new): {groupBySignature}");
@@ -399,14 +430,21 @@ namespace ReteCore
             _joinNodeCache.Clear();
             _notNodeCache.Clear();
             _aggregationNodeCache.Clear();
+            _groupByNodeCache.Clear();
+            _filterNodeCache.Clear();
+            _nodeHitMissCounts.Clear();
             _betaMemoryCacheHits = 0;
             _betaMemoryCacheMisses = 0;
             _joinNodeCacheHits = 0;
             _joinNodeCacheMisses = 0;
             _notNodeCacheHits = 0;
             _notNodeCacheMisses = 0;
+            _filterNodeCacheHits = 0;
+            _filterNodeCacheMisses = 0;
             _aggregationNodeCacheHits = 0;
             _aggregationNodeCacheMisses = 0;
+            _groupByNodeCacheHits = 0;
+            _groupByNodeCacheMisses = 0;
             if (EnableConsoleTraceLogging)
             {
                 Console.WriteLine("[BetaRegistry] Cleared all cached nodes.");
@@ -445,5 +483,22 @@ BetaNodeRegistry Statistics:
         public int GetCachedNotNodeCount() => _notNodeCache.Count;
         public int GetCachedJoinPairCount() => _joinNodeCache.Count;
         public int GetTotalCachedNodeCount() => _betaMemoryCache.Count + _notNodeCache.Count + (_joinNodeCache.Count * 2); // *2 for join + beta pair
+
+        /// <summary>
+        /// Returns a point-in-time snapshot of hit/miss counts recorded against each individual physical cached 
+        /// node instance (e.g. a specific <see cref="BetaMemory"/> or <see cref="JoinNode"/>), as opposed to the 
+        /// aggregate per-cache-type counters reported by <see cref="GetStatistics"/>. This lets callers - such 
+        /// as the network visualizer - identify precisely which shared node is driving a cache's hit rate, 
+        /// which is especially useful for diagnosing whether Beta-Node Sharing is paying off for a specific 
+        /// rule prefix rather than only seeing an aggregate percentage across the whole network.
+        /// </summary>
+        /// <returns>
+        /// A read-only mapping from physical node instance to its recorded (Hits, Misses) counts. A node present 
+        /// in this mapping with <c>Misses == 1</c> and <c>Hits == 0</c> was created once and never subsequently 
+        /// reused; a node with <c>Hits &gt; 0</c> has been shared by at least that many additional rule 
+        /// definitions beyond the one that originally created it.
+        /// </returns>
+        public IReadOnlyDictionary<IReteNode, (int Hits, int Misses)> GetNodeHitMissStatistics() =>
+            new Dictionary<IReteNode, (int Hits, int Misses)>(_nodeHitMissCounts, ReferenceEqualityComparer.Instance);
     }
 }

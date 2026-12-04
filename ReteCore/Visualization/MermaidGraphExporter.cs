@@ -68,14 +68,23 @@ namespace ReteCore.Visualization
         }
 
         /// <summary>
-        /// Builds the display label for a node, appending the list of rules sharing it when applicable.
+        /// Builds the display label for a node, appending the list of rules sharing it when applicable, the 
+        /// rule's fire count when rendering a terminal node, and per-node cache hit/miss counts when available.
         /// </summary>
         /// <param name="node">The node to label.</param>
         /// <returns>The composed label text.</returns>
         private static string BuildLabel(ReteGraphNode node)
         {
             string label = node.LiveItemCount.HasValue ? $"{node.Label} ({node.LiveItemCount.Value} item(s))" : node.Label;
-            if (node.NodeKind == "TerminalNode" || node.RuleNames.Count <= 1)
+            if (node.CacheHits.HasValue && node.CacheMisses.HasValue)
+            {
+                label += $" (cache: {node.CacheHits.Value}H/{node.CacheMisses.Value}M)";
+            }
+            if (node.NodeKind == "TerminalNode")
+            {
+                return node.FireCount.HasValue ? $"{label} (fired: {node.FireCount.Value}x)" : label;
+            }
+            if (node.RuleNames.Count <= 1)
             {
                 return label;
             }

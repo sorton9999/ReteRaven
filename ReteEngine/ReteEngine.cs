@@ -1575,13 +1575,36 @@ namespace ReteEngine
         /// <see cref="IReteGraphExporter"/> implementation (e.g. DOT, Mermaid, or HTML). Shared nodes - such as beta 
         /// memories reused across multiple rules via Beta-Node Sharing - appear exactly once in the resulting 
         /// model and are annotated with every rule name that flows through them. Each node also carries a 
-        /// point-in-time snapshot of its live fact/token count, and the model carries the current beta-node 
-        /// cache hit/miss statistics for exporters that choose to render them.
+        /// point-in-time snapshot of its live fact/token count and, for nodes managed by the beta-node cache, its 
+        /// own individual cache hit/miss counts; the model carries the current beta-node cache hit/miss summary 
+        /// statistics for exporters that choose to render them; and each terminal node carries a point-in-time 
+        /// count of how many times its rule has fired (derived from the agenda's recorded "ActivationCompleted" 
+        /// activity).
         /// </summary>
         /// <returns>A <see cref="ReteGraphModel"/> describing the current network structure.</returns>
         public ReteGraphModel BuildNetworkGraph()
         {
-            return ReteGraphWalker.Build(_root, _betaNodeRegistry.GetStatistics());
+            return ReteGraphWalker.Build(
+                _root,
+                _betaNodeRegistry.GetStatistics(),
+                GetRuleFireCounts(),
+                _betaNodeRegistry.GetNodeHitMissStatistics());
+        }
+
+        /// <summary>
+        /// Computes, for every rule that has completed at least one activation, the number of times it has 
+        /// fired, by counting "ActivationCompleted" entries in the agenda's retained activity log. Note that 
+        /// the activity log retains at most the most recent 1,000 records across all agenda groups, so fire 
+        /// counts for very long-running sessions with many distinct rules may undercount older activity that 
+        /// has since been evicted from the log.
+        /// </summary>
+        /// <returns>A mapping from rule name to its recorded fire count.</returns>
+        private Dictionary<string, int> GetRuleFireCounts()
+        {
+            return _agenda.GroupActivityLog
+                .Where(record => record.Activity == "ActivationCompleted" && record.RuleName != null)
+                .GroupBy(record => record.RuleName!)
+                .ToDictionary(group => group.Key, group => group.Count());
         }
 
         /// <summary>

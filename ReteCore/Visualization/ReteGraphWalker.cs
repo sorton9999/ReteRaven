@@ -30,8 +30,25 @@ namespace ReteCore.Visualization
         /// <c>BetaNodeRegistry.GetStatistics()</c>), to be carried along on the resulting <see cref="ReteGraphModel"/> 
         /// for exporters that choose to render it.
         /// </param>
+        /// <param name="ruleFireCounts">
+        /// Optional mapping from rule name to the number of times that rule has fired (e.g. derived from 
+        /// <c>Agenda.GroupActivityLog</c>), used to annotate each <see cref="TerminalNode"/>'s graph node with 
+        /// its fire count. Rule names absent from the mapping are treated as never having fired. Pass 
+        /// <see langword="null"/> to omit fire-count annotation entirely.
+        /// </param>
+        /// <param name="nodeHitMissStatistics">
+        /// Optional mapping from physical node instance to its recorded (Hits, Misses) counts (e.g. derived from 
+        /// <c>BetaNodeRegistry.GetNodeHitMissStatistics()</c>), used to annotate each beta-node-cache-managed 
+        /// node (BetaMemory, JoinNode, NotNode, etc.) with its individual cache hit/miss counts. Nodes absent 
+        /// from the mapping (e.g. RootNode, TerminalNode, type/alpha nodes) are left unannotated. Pass 
+        /// <see langword="null"/> to omit per-node cache statistics entirely.
+        /// </param>
         /// <returns>A <see cref="ReteGraphModel"/> describing the discovered nodes and edges.</returns>
-        public static ReteGraphModel Build(RootNode root, string? registryStatistics = null)
+        public static ReteGraphModel Build(
+            RootNode root,
+            string? registryStatistics = null,
+            IReadOnlyDictionary<string, int>? ruleFireCounts = null,
+            IReadOnlyDictionary<IReteNode, (int Hits, int Misses)>? nodeHitMissStatistics = null)
         {
             var model = new ReteGraphModel { RegistryStatistics = registryStatistics };
             var nodeIds = new Dictionary<IReteNode, string>(ReferenceEqualityComparer.Instance);
@@ -67,7 +84,19 @@ namespace ReteCore.Visualization
                 var ruleNames = downstreamRuleNames.TryGetValue(node, out var names)
                     ? names.OrderBy(n => n, System.StringComparer.Ordinal).ToArray()
                     : System.Array.Empty<string>();
-                model.Nodes.Add(new ReteGraphNode(id, DescribeNode(node), node.GetType().Name, ruleNames, GetLiveItemCount(node)));
+                int? fireCount = node is TerminalNode terminalNode
+                    ? GetFireCount(terminalNode, ruleFireCounts)
+                    : null;
+                (int? cacheHits, int? cacheMisses) = GetNodeCacheStatistics(node, nodeHitMissStatistics);
+                model.Nodes.Add(new ReteGraphNode(
+                    id,
+                    DescribeNode(node),
+                    node.GetType().Name,
+                    ruleNames,
+                    GetLiveItemCount(node),
+                    fireCount,
+                    cacheHits,
+                    cacheMisses));
             }
 
             return model;
@@ -164,5 +193,37 @@ namespace ReteCore.Visualization
             ILatentMemory latentMemory => latentMemory.Tokens.Count(),
             _ => null
         };
+
+        /// <summary>
+        /// Looks up the recorded fire count for a terminal node's rule, if a fire-count mapping was supplied.
+        /// </summary>
+        /// <param name="terminal">The terminal node to look up.</param>
+        /// <param name="ruleFireCounts">The rule name -> fire count mapping, or <see langword="null"/>.</param>
+        /// <returns>
+        /// The recorded fire count, <c>0</c> if a mapping was supplied but the rule has no recorded fires, or 
+        /// <see langword="null"/> if no mapping was supplied at all.
+        /// </returns>
+        private static int? GetFireCount(TerminalNode terminal, IReadOnlyDictionary<string, int>? ruleFireCounts)
+        {
+            if (ruleFireCounts == null) return null;
+            return ruleFireCounts.TryGetValue(terminal.RuleMetadata.Name, out int count) ? count : 0;
+        }
+
+        /// <summary>
+        /// Looks up the recorded per-node cache hit/miss counts for a node, if a statistics mapping was supplied.
+        /// </summary>
+        /// <param name="node">The node to look up.</param>
+        /// <param name="nodeHitMissStatistics">The node -> (hits, misses) mapping, or <see langword="null"/>.</param>
+        /// <returns>
+        /// The recorded (hits, misses) pair, or <c>(null, null)</c> if no mapping was supplied or the node is not 
+        /// present in it (e.g. because it is not managed by the beta-node cache).
+        /// </returns>
+        private static (int? Hits, int? Misses) GetNodeCacheStatistics(
+            IReteNode node,
+            IReadOnlyDictionary<IReteNode, (int Hits, int Misses)>? nodeHitMissStatistics)
+        {
+            if (nodeHitMissStatistics == null) return (null, null);
+            return nodeHitMissStatistics.TryGetValue(node, out var counts) ? (counts.Hits, counts.Misses) : (null, null);
+        }
     }
 }

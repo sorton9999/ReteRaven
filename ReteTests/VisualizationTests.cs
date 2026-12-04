@@ -456,5 +456,169 @@ namespace ReteTests
                 first.Nodes.Select(n => n.Label).OrderBy(l => l),
                 second.Nodes.Select(n => n.Label).OrderBy(l => l));
         }
+
+        /// <summary>
+        /// Test 18: After a rule fires N times (across N distinct, non-duplicate activations), its terminal
+        /// node's FireCount should reflect that count, while a rule that has never fired should show 0.
+        /// </summary>
+        [Fact]
+        public void BuildNetworkGraph_AfterRuleFires_TerminalNodeFireCountReflectsActivationCount()
+        {
+            // Arrange
+            _engine.Begin("Rule1")
+                .Where<Product>("P", p => p.Category == "Electronics")
+                .Then(t => { });
+
+            _engine.Begin("Rule2")
+                .Where<Product>("P", p => p.Category == "Furniture")
+                .Then(t => { });
+
+            var product1 = new Product { Id = Guid.NewGuid(), Category = "Electronics" };
+            var product2 = new Product { Id = Guid.NewGuid(), Category = "Electronics" };
+            _engine.Assert(product1, product2).FireAll();
+
+            // Act
+            var model = _engine.BuildNetworkGraph();
+
+            // Assert
+            var rule1Terminal = Assert.Single(model.Nodes, n => n.NodeKind == "TerminalNode" && n.Label == "Terminal: Rule1");
+            var rule2Terminal = Assert.Single(model.Nodes, n => n.NodeKind == "TerminalNode" && n.Label == "Terminal: Rule2");
+            Assert.Equal(2, rule1Terminal.FireCount);
+            Assert.Equal(0, rule2Terminal.FireCount);
+        }
+
+        /// <summary>
+        /// Test 19: Non-terminal nodes should never carry a fire count, since the concept of "firing" only
+        /// applies to a rule's terminal node.
+        /// </summary>
+        [Fact]
+        public void BuildNetworkGraph_NonTerminalNodes_HaveNullFireCount()
+        {
+            // Arrange
+            _engine.Begin("Rule1")
+                .Where<Product>("P", p => p.Category == "Electronics")
+                .Then(t => { });
+
+            _engine.Assert(new Product { Id = Guid.NewGuid(), Category = "Electronics" }).FireAll();
+
+            // Act
+            var model = _engine.BuildNetworkGraph();
+
+            // Assert
+            Assert.All(model.Nodes.Where(n => n.NodeKind != "TerminalNode"), n => Assert.Null(n.FireCount));
+        }
+
+        /// <summary>
+        /// Test 20: The DOT, Mermaid, and HTML exporters should all render the terminal node's fire count once
+        /// the rule has fired.
+        /// </summary>
+        [Fact]
+        public void Exporters_RenderFireCountOnTerminalNode_AfterRuleFires()
+        {
+            // Arrange
+            _engine.Begin("Rule1")
+                .Where<Product>("P", p => p.Category == "Electronics")
+                .Then(t => { });
+
+            _engine.Assert(new Product { Id = Guid.NewGuid(), Category = "Electronics" }).FireAll();
+
+            // Act
+            var dot = _engine.ExportNetworkToDot();
+            var mermaid = _engine.ExportNetworkToMermaid();
+            var html = _engine.ExportNetworkToHtml();
+
+            // Assert
+            Assert.Contains("fired: 1x", dot);
+            Assert.Contains("fired: 1x", mermaid);
+            Assert.Contains("fired: 1x", html);
+        }
+
+        /// <summary>
+        /// Test 21: A node shared via Beta-Node Sharing (e.g. a cached node reused by a second rule with an
+        /// identical prefix) should carry a cache hit count of at least 1 on the graph model, reflecting the
+        /// reuse recorded by the BetaNodeRegistry, with exactly 1 recorded miss (its original creation). Beta-node
+        /// sharing keys on predicate delegate identity, so both rules must use the exact same predicate instance
+        /// for their shared BetaMemory to actually be reused rather than merely their upstream type/alpha nodes.
+        /// </summary>
+        [Fact]
+        public void BuildNetworkGraph_SharedNode_HasCacheHitRecorded()
+        {
+            // Arrange
+            Func<Product, bool> isElectronics = p => p.Category == "Electronics";
+
+            _engine.Begin("Rule1")
+                .Where<Product>("P", isElectronics)
+                .Then(t => { });
+
+            _engine.Begin("Rule2")
+                .Where<Product>("P", isElectronics)
+                .Then(t => { });
+
+            // Act
+            var model = _engine.BuildNetworkGraph();
+
+            // Assert
+            var cachedSharedNodes = model.Nodes.Where(n => n.IsShared && n.CacheHits.HasValue).ToList();
+            Assert.NotEmpty(cachedSharedNodes);
+            Assert.All(cachedSharedNodes, n =>
+            {
+                Assert.True(n.CacheHits > 0);
+                Assert.Equal(1, n.CacheMisses);
+            });
+        }
+
+        /// <summary>
+        /// Test 22: Node kinds that are not managed by the BetaNodeRegistry cache (e.g. RootNode, TerminalNode)
+        /// should never carry cache hit/miss counts.
+        /// </summary>
+        [Fact]
+        public void BuildNetworkGraph_UncachedNodeKinds_HaveNullCacheCounts()
+        {
+            // Arrange
+            _engine.Begin("Rule1")
+                .Where<Product>("P", p => p.Category == "Electronics")
+                .Then(t => { });
+
+            // Act
+            var model = _engine.BuildNetworkGraph();
+
+            // Assert
+            Assert.All(
+                model.Nodes.Where(n => n.NodeKind == "RootNode" || n.NodeKind == "TerminalNode"),
+                n =>
+                {
+                    Assert.Null(n.CacheHits);
+                    Assert.Null(n.CacheMisses);
+                });
+        }
+
+        /// <summary>
+        /// Test 23: The DOT, Mermaid, and HTML exporters should all render the per-node cache hit/miss notation
+        /// for a shared node.
+        /// </summary>
+        [Fact]
+        public void Exporters_RenderPerNodeCacheHitMissCounts_ForSharedNode()
+        {
+            // Arrange
+            Func<Product, bool> isElectronics = p => p.Category == "Electronics";
+
+            _engine.Begin("Rule1")
+                .Where<Product>("P", isElectronics)
+                .Then(t => { });
+
+            _engine.Begin("Rule2")
+                .Where<Product>("P", isElectronics)
+                .Then(t => { });
+
+            // Act
+            var dot = _engine.ExportNetworkToDot();
+            var mermaid = _engine.ExportNetworkToMermaid();
+            var html = _engine.ExportNetworkToHtml();
+
+            // Assert
+            Assert.Contains("cache: 1H/1M", dot);
+            Assert.Contains("cache: 1H/1M", mermaid);
+            Assert.Contains("cache: 1H/1M", html);
+        }
     }
 }

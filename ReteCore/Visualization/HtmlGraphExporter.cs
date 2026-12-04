@@ -115,8 +115,9 @@ namespace ReteCore.Visualization
         }
 
         /// <summary>
-        /// Builds the on-graph label for a node, including a shared-node marker so that the fact is visible
-        /// without needing to hover.
+        /// Builds the on-graph label for a node, including a shared-node marker and (for terminal nodes) a 
+        /// fire-count marker, plus per-node cache hit/miss counts when available, so that these facts are 
+        /// visible without needing to hover.
         /// </summary>
         /// <param name="node">The node to label.</param>
         /// <returns>The label text, with embedded newlines for multi-line rendering.</returns>
@@ -127,6 +128,14 @@ namespace ReteCore.Visualization
             {
                 label += $" [{node.LiveItemCount.Value}]";
             }
+            if (node.CacheHits.HasValue && node.CacheMisses.HasValue)
+            {
+                label += $"\n(cache: {node.CacheHits.Value}H/{node.CacheMisses.Value}M)";
+            }
+            if (node.NodeKind == "TerminalNode" && node.FireCount.HasValue)
+            {
+                label += $"\n(fired: {node.FireCount.Value}x)";
+            }
             if (node.NodeKind != "TerminalNode" && node.IsShared)
             {
                 label += $"\n(shared x{node.RuleNames.Count})";
@@ -135,7 +144,8 @@ namespace ReteCore.Visualization
         }
 
         /// <summary>
-        /// Builds the hover tooltip for a node, listing its kind and every rule reachable downstream of it.
+        /// Builds the hover tooltip for a node, listing its kind, live item count, fire count (for terminal 
+        /// nodes), and every rule reachable downstream of it.
         /// </summary>
         /// <param name="node">The node to describe.</param>
         /// <returns>The tooltip text.</returns>
@@ -143,7 +153,16 @@ namespace ReteCore.Visualization
         {
             string rules = node.RuleNames.Count > 0 ? string.Join(", ", node.RuleNames) : "(none)";
             string liveCount = node.LiveItemCount.HasValue ? node.LiveItemCount.Value.ToString() : "n/a";
-            return $"Kind: {node.NodeKind}\nLive items: {liveCount}\nRules: {rules}";
+            string tooltip = $"Kind: {node.NodeKind}\nLive items: {liveCount}\nRules: {rules}";
+            if (node.CacheHits.HasValue && node.CacheMisses.HasValue)
+            {
+                tooltip += $"\nCache: {node.CacheHits.Value} hit(s), {node.CacheMisses.Value} miss(es)";
+            }
+            if (node.NodeKind == "TerminalNode" && node.FireCount.HasValue)
+            {
+                tooltip += $"\nFired: {node.FireCount.Value}x";
+            }
+            return tooltip;
         }
 
         /// <summary>

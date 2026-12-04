@@ -28,7 +28,34 @@ namespace ReteCore.Visualization
     /// kinds that do not hold their own memory (e.g. <see cref="RootNode"/>, <see cref="TerminalNode"/>). This is a 
     /// point-in-time snapshot and will become stale as soon as the network processes further facts.
     /// </param>
-    public sealed record ReteGraphNode(string Id, string Label, string NodeKind, IReadOnlyList<string> RuleNames, int? LiveItemCount = null)
+    /// <param name="FireCount">
+    /// The number of times the rule associated with this node has fired (i.e. how many "ActivationCompleted" 
+    /// events have been recorded for it in the agenda's activity log) at the time the graph was built, or 
+    /// <see langword="null"/> for node kinds other than <see cref="TerminalNode"/>, where the concept of 
+    /// "firing" does not apply. This is a point-in-time snapshot and will become stale as soon as the rule 
+    /// fires again.
+    /// </param>
+    /// <param name="CacheHits">
+    /// The number of times this specific physical node instance was reused from the <c>BetaNodeRegistry</c> 
+    /// cache (i.e. a later rule definition requested the same prefix and received this exact node), or 
+    /// <see langword="null"/> for node kinds that are not managed by the beta-node cache (e.g. 
+    /// <see cref="RootNode"/>, <see cref="TerminalNode"/>, type nodes, alpha memories). A value of <c>0</c> 
+    /// means the node was created but has not (yet) been reused by another rule.
+    /// </param>
+    /// <param name="CacheMisses">
+    /// The number of times this specific physical node instance was created as a new cache entry (normally 
+    /// exactly <c>1</c>, since a node is only ever created once), or <see langword="null"/> for node kinds 
+    /// that are not managed by the beta-node cache.
+    /// </param>
+    public sealed record ReteGraphNode(
+        string Id,
+        string Label,
+        string NodeKind,
+        IReadOnlyList<string> RuleNames,
+        int? LiveItemCount = null,
+        int? FireCount = null,
+        int? CacheHits = null,
+        int? CacheMisses = null)
     {
         /// <summary>
         /// Gets whether this node is shared by more than one rule.
