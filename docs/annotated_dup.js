@@ -1,6 +1,24 @@
 var annotated_dup =
 [
     [ "ReteCore", "namespace_rete_core.html", [
+      [ "Telemetry", "namespace_rete_core_1_1_telemetry.html", [
+        [ "CompositeActivitySink", "class_rete_core_1_1_telemetry_1_1_composite_activity_sink.html", "class_rete_core_1_1_telemetry_1_1_composite_activity_sink" ],
+        [ "DefaultPayloadDescriber", "class_rete_core_1_1_telemetry_1_1_default_payload_describer.html", "class_rete_core_1_1_telemetry_1_1_default_payload_describer" ],
+        [ "IActivityPayloadDescriber", "interface_rete_core_1_1_telemetry_1_1_i_activity_payload_describer.html", "interface_rete_core_1_1_telemetry_1_1_i_activity_payload_describer" ],
+        [ "INetworkActivitySink", "interface_rete_core_1_1_telemetry_1_1_i_network_activity_sink.html", "interface_rete_core_1_1_telemetry_1_1_i_network_activity_sink" ],
+        [ "NullActivitySink", "class_rete_core_1_1_telemetry_1_1_null_activity_sink.html", "class_rete_core_1_1_telemetry_1_1_null_activity_sink" ],
+        [ "QueuedActivitySink", "class_rete_core_1_1_telemetry_1_1_queued_activity_sink.html", "class_rete_core_1_1_telemetry_1_1_queued_activity_sink" ],
+        [ "QueuedActivitySinkOptions", "class_rete_core_1_1_telemetry_1_1_queued_activity_sink_options.html", "class_rete_core_1_1_telemetry_1_1_queued_activity_sink_options" ],
+        [ "RingBufferActivitySink", "class_rete_core_1_1_telemetry_1_1_ring_buffer_activity_sink.html", "class_rete_core_1_1_telemetry_1_1_ring_buffer_activity_sink" ]
+      ] ],
+      [ "Visualization", "namespace_rete_core_1_1_visualization.html", [
+        [ "DotGraphExporter", "class_rete_core_1_1_visualization_1_1_dot_graph_exporter.html", "class_rete_core_1_1_visualization_1_1_dot_graph_exporter" ],
+        [ "HtmlGraphExporter", "class_rete_core_1_1_visualization_1_1_html_graph_exporter.html", "class_rete_core_1_1_visualization_1_1_html_graph_exporter" ],
+        [ "IReteGraphExporter", "interface_rete_core_1_1_visualization_1_1_i_rete_graph_exporter.html", "interface_rete_core_1_1_visualization_1_1_i_rete_graph_exporter" ],
+        [ "MermaidGraphExporter", "class_rete_core_1_1_visualization_1_1_mermaid_graph_exporter.html", "class_rete_core_1_1_visualization_1_1_mermaid_graph_exporter" ],
+        [ "NetworkSnapshotOptions", "class_rete_core_1_1_visualization_1_1_network_snapshot_options.html", "class_rete_core_1_1_visualization_1_1_network_snapshot_options" ],
+        [ "ReteGraphModel", "class_rete_core_1_1_visualization_1_1_rete_graph_model.html", "class_rete_core_1_1_visualization_1_1_rete_graph_model" ]
+      ] ],
       [ "Activation", "class_rete_core_1_1_activation.html", "class_rete_core_1_1_activation" ],
       [ "Agenda", "class_rete_core_1_1_agenda.html", "class_rete_core_1_1_agenda" ],
       [ "AgendaFocusStackChangedEventArgs", "class_rete_core_1_1_agenda_focus_stack_changed_event_args.html", "class_rete_core_1_1_agenda_focus_stack_changed_event_args" ],

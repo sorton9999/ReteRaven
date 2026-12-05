@@ -18,11 +18,24 @@ public sealed class AirportCommandHandler
     public event Action<string>? LogEmitted;
     public event Action? StateUpdated;
 
-    public AirportCommandHandler(bool enableTraceLogging = false)
+    public ReteCore.Telemetry.QueuedActivitySink? Activity => _engine.LiveActivitySink as ReteCore.Telemetry.QueuedActivitySink;
+
+    public AirportCommandHandler(bool enableTraceLogging = false, bool enableLiveActivity = false)
     {
-        _engine = new ReteEngine.ReteEngine(enableConditionTraceLogging: enableTraceLogging);
+        _engine = new ReteEngine.ReteEngine(new ReteEngine.ReteEngineOptions
+        {
+            EnableConditionTraceLogging = enableTraceLogging,
+            EnableLiveActivityTracking = enableLiveActivity,
+            EnableSnapshots = enableLiveActivity
+        });
         MasterAirportRules.RegisterAllRules(_engine, EmitLog);
         SeedStaticInfrastructure();
+    }
+
+    /// <summary>Captures a frozen copy of the network between commands (the handler lock keeps the engine idle).</summary>
+    public ReteCore.Visualization.NetworkSnapshot CaptureSnapshot()
+    {
+        lock (_syncLock) return _engine.CaptureSnapshot();
     }
 
     private void SeedStaticInfrastructure()

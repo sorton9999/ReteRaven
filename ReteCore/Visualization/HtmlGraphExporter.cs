@@ -22,7 +22,7 @@ namespace ReteCore.Visualization
     /// the layout, hovering shows the node kind and associated rule names, and nodes shared by multiple rules
     /// (e.g. via Beta-Node Sharing) are highlighted and clearly labeled.
     /// </summary>
-    public sealed class HtmlGraphExporter : IReteGraphExporter
+    public sealed partial class HtmlGraphExporter : IReteGraphExporter
     {
         /// <summary>
         /// The version of the <c>vis-network</c> library loaded from the unpkg CDN.
@@ -47,6 +47,17 @@ namespace ReteCore.Visualization
         /// <param name="model">The ReteGraphModel containing the nodes and edges to export.</param>
         /// <returns>An HTML string representing the visualized graph.</returns>
         public string Export(ReteGraphModel model)
+        {
+            return Render(model, null);
+        }
+
+        /// <summary>
+        /// Builds the page for a graph, adding the snapshot side panel when a snapshot is supplied.
+        /// </summary>
+        /// <param name="model">The graph to draw.</param>
+        /// <param name="snapshot">Optional snapshot whose events and items are shown beside the graph.</param>
+        /// <returns>The HTML document.</returns>
+        private string Render(ReteGraphModel model, NetworkSnapshot? snapshot)
         {
             var visNodes = model.Nodes.Select(node => new VisNode(
                 Id: node.Id,
@@ -79,6 +90,12 @@ namespace ReteCore.Visualization
             html.AppendLine("    .legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }");
             html.AppendLine("    #registry-stats { margin: 0; padding: 8px 16px; background: #2a2a3a; color: #d8d8d8; font-size: 11px; white-space: pre-wrap; }");
             html.AppendLine("  </style>");
+            if (snapshot != null)
+            {
+                html.AppendLine("  <style>");
+                html.AppendLine(SnapshotCss());
+                html.AppendLine("  </style>");
+            }
             html.AppendLine("</head>");
             html.AppendLine("<body>");
             html.AppendLine("  <div id=\"header\">");
@@ -94,6 +111,10 @@ namespace ReteCore.Visualization
                 html.AppendLine("  <pre id=\"registry-stats\">" + System.Net.WebUtility.HtmlEncode(model.RegistryStatistics.Trim()) + "</pre>");
             }
             html.AppendLine("  <div id=\"network\"></div>");
+            if (snapshot != null)
+            {
+                html.AppendLine("  <div id=\"side\"></div>");
+            }
             html.AppendLine("  <script>");
             html.AppendLine($"    const nodes = new vis.DataSet({nodesJson});");
             html.AppendLine($"    const edges = new vis.DataSet({edgesJson});");
@@ -106,8 +127,14 @@ namespace ReteCore.Visualization
             html.AppendLine("      physics: false,");
             html.AppendLine("      interaction: { hover: true, tooltipDelay: 100 }");
             html.AppendLine("    };");
-            html.AppendLine("    new vis.Network(container, data, options);");
+            html.AppendLine("    const network = new vis.Network(container, data, options);");
             html.AppendLine("  </script>");
+            if (snapshot != null)
+            {
+                html.AppendLine("  <script>");
+                html.AppendLine(SnapshotScript(snapshot));
+                html.AppendLine("  </script>");
+            }
             html.AppendLine("</body>");
             html.AppendLine("</html>");
 

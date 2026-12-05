@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -129,6 +131,7 @@ namespace ReteCore
         {
             if (fact is Token finalMatch && ActivationConditionsPass(finalMatch))
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.RuleFired, this, finalMatch);
                 // If a context action is defined, create a RuleExecutionContext and invoke the context action.
                 if (_ruleMetadata.ContextAction is Action<RuleExecutionContext> contextAction)
                 {
@@ -175,6 +178,7 @@ namespace ReteCore
         {
             if (fact is Token token)
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, token);
                 if (_agenda.RemoveByRuleAndMatch(_ruleName, token, _ruleMetadata.AgendaGroupName) > 0 && _agenda.EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[RETRACT] Pending activation for rule '{_ruleName}' cancelled.");

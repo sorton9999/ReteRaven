@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -59,6 +61,7 @@ namespace ReteCore
         /// <param name="fact">The fact object to be asserted and passed to successor nodes. Cannot be null.</param>
         public void Assert(object fact)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, fact);
             foreach (var successor in _successors)
             {
                 successor.Assert(fact);
@@ -73,6 +76,7 @@ namespace ReteCore
         /// <param name="fact">The fact object to retract. Cannot be null.</param>
         public void Retract(object fact)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
             foreach (var successor in _successors) { successor.Retract(fact); }
         }
 
@@ -86,6 +90,7 @@ namespace ReteCore
         /// <param name="prop">The name of the property to refresh. Cannot be null or empty.</param>
         public void Refresh(object fact, string prop)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
             foreach (var successor in _successors) { successor.Refresh(fact, prop); }
         }
 

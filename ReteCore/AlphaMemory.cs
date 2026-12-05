@@ -13,6 +13,8 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -70,6 +72,7 @@ namespace ReteCore
             if (!Facts.Contains(fact))
             {
                 Facts.Add(fact);
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, fact);
 
                 foreach (var succ in _successors)
                 {
@@ -86,6 +89,7 @@ namespace ReteCore
         {
             if (Facts.Remove(fact))
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
                 // Tell successors this fact is gone
                 foreach (var succ in _successors)
                 {
@@ -104,6 +108,7 @@ namespace ReteCore
         {
             if (Facts.Contains(fact))
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
                 foreach (var succ in _successors)
                 {
                     succ.Refresh(fact, propertyName);

@@ -25,10 +25,34 @@ namespace ReteEngine
         /// <summary>
         /// Gets or sets whether the beta-node registry collects aggregate and per-node cache
         /// hit/miss statistics (used by <see cref="ReteEngine.GetBetaNodeRegistryStatistics"/> and the
-        /// network visualizer). Enabled by default. Disable in performance-sensitive, long-running
-        /// scenarios where these diagnostics are not needed.
+        /// network visualizer). Disabled by default; enable it when you want cache hit/miss
+        /// diagnostics, at the cost of a small amount of bookkeeping per node lookup.
         /// </summary>
         public bool EnableBetaNodeStatisticsTracking { get; init; } = false;
+
+        /// <summary>
+        /// Gets or sets whether the engine reports network activity (fact travel through nodes) to a sink.
+        /// Disabled by default. The sink is process-wide, so the most recently created engine
+        /// with this enabled owns it.
+        /// </summary>
+        public bool EnableLiveActivityTracking { get; init; } = false;
+
+        /// <summary>
+        /// Gets or sets the sink used when <see cref="EnableLiveActivityTracking"/> is true.
+        /// When null, a <see cref="ReteCore.Telemetry.QueuedActivitySink"/> with default limits is created.
+        /// </summary>
+        public ReteCore.Telemetry.INetworkActivitySink? LiveActivitySink { get; init; }
+
+        /// <summary>
+        /// Gets or sets how many recent events are retained for snapshots when live activity tracking is on. Default 1,000.
+        /// </summary>
+        public int SnapshotHistoryCapacity { get; init; } = 1000;
+
+        /// <summary>
+        /// Gets or sets whether <c>CaptureSnapshot</c> and <c>RequestSnapshotAsync</c> are available. Disabled by default.
+        /// Nothing is locked in either case; a request is served by the engine thread at its next operation.
+        /// </summary>
+        public bool EnableSnapshots { get; init; } = false;
 
         /// <summary>
         /// Gets or sets whether the engine subscribes to INotifyPropertyChanged facts

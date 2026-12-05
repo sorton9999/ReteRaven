@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -101,9 +103,17 @@ namespace ReteCore
         /// <param name="fact">The fact object to be asserted and passed to successor nodes. Cannot be null.</param>
         public void Assert(object fact)
         {
-            if (fact is T typedFact && _predicate(typedFact) && _matchedFacts.Add(fact))
+            if (fact is T typedFact)
             {
-                _successor.Assert(typedFact);
+                if (!_predicate(typedFact))
+                {
+                    if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinMiss, this, fact);
+                }
+                else if (_matchedFacts.Add(fact))
+                {
+                    if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, fact);
+                    _successor.Assert(typedFact);
+                }
             }
         }
 
@@ -115,6 +125,7 @@ namespace ReteCore
         {
             if (fact is T typedFact && _matchedFacts.Remove(fact))
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
                 _successor.Retract(typedFact);
             }
         }
@@ -130,6 +141,7 @@ namespace ReteCore
             // every change. TargetProperty is a diagnostic label, not a dependency declaration.
             if (fact is T typedFact)
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
                 bool wasMatch = _matchedFacts.Contains(fact);
                 bool isMatch = _predicate(typedFact);
 

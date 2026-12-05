@@ -1,4 +1,4 @@
-﻿//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
 // <copyright file="ReteEngine.cs">
 //     Copyright (c) Steven Orton. All rights reserved.
 //     Licensed under the GNU Lesser General Public License v2.1.
@@ -192,7 +192,56 @@ namespace ReteEngine
         /// A private flag to track whether the ReteEngine has been disposed.
         /// </summary>
         private bool _disposed;
+        /// <summary>
+        /// Indicates snapshotting is enabled
+        /// </summary>
+        private bool _snapshotsEnabled;
+        /// <summary>
+        /// Holds the current pending snapshot
+        /// </summary>
+        private SnapshotRequest? _pendingSnapshot;
 
+        /// <summary>
+        /// Represents one pending cooperative snapshot request.
+        /// The request is queued by <c>RequestSnapshotAsync</c> and completed at the next
+        /// engine operation checkpoint on the engine thread.
+        /// </summary>
+        private sealed class SnapshotRequest
+        {
+            /// <summary>
+            /// Initializes a new pending request with optional snapshot options.
+            /// </summary>
+            /// <param name="options">Snapshot capture options, or null for defaults.</param>
+            public SnapshotRequest(NetworkSnapshotOptions? options)
+            {
+                Options = options;
+            }
+
+            /// <summary>
+            /// Gets the options to use when the snapshot is built.
+            /// </summary>
+            public NetworkSnapshotOptions? Options { get; }
+
+            /// <summary>
+            /// Gets the completion source for the asynchronous requester.
+            /// Continuations run asynchronously to avoid executing caller continuations
+            /// inline on the engine thread.
+            /// </summary>
+            public TaskCompletionSource<NetworkSnapshot> Completion { get; } =
+                new(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+
+        /// <summary>
+        /// Holds the process-wide sink instance installed by this engine when live activity
+        /// tracking is enabled (typically a composite sink). Used to avoid uninstalling a sink
+        /// that was replaced by another engine instance.
+        /// </summary>
+        private ReteCore.Telemetry.INetworkActivitySink? _installedSink;
+        /// <summary>
+        /// In-memory ring buffer of recent activity events retained for snapshot history.
+        /// Null when live activity tracking is disabled.
+        /// </summary>
+        private ReteCore.Telemetry.RingBufferActivitySink? _history;
         /// <summary>
         /// The accessor for the root node of the Rete network. This property allows external code to access the root node, which serves as the entry point 
         /// for all facts asserted into the network.
@@ -295,7 +344,7 @@ namespace ReteEngine
         /// </summary>
         /// <param name="enableBetaNodeSharing">If true (default), rules with identical prefixes share nodes.</param>
         /// <param name="enableConditionTraceLogging">If true, condition trace logging is enabled.</param>
-        /// <param name="enableBetaNodeStatisticsTracking">If true (default), the beta-node registry collects cache hit/miss statistics.</param>
+        /// <param name="enableBetaNodeStatisticsTracking">If true, the beta-node registry collects cache hit/miss statistics. Default is false.</param>
         public ReteEngine(bool enableBetaNodeSharing = true, bool enableConditionTraceLogging = false, bool enableBetaNodeStatisticsTracking = false)
             : this(new ReteEngineOptions { EnableBetaNodeSharing = enableBetaNodeSharing, EnableConditionTraceLogging = enableConditionTraceLogging, EnableBetaNodeStatisticsTracking = enableBetaNodeStatisticsTracking })
         {
@@ -311,6 +360,17 @@ namespace ReteEngine
             _enableBetaNodeSharing = options.EnableBetaNodeSharing;
             EnableConditionTraceLogging = options.EnableConditionTraceLogging;
             _betaNodeRegistry.EnableStatisticsTracking = options.EnableBetaNodeStatisticsTracking;
+            _snapshotsEnabled = options.EnableSnapshots;
+            if (options.EnableLiveActivityTracking)
+            {
+                LiveActivitySink = options.LiveActivitySink ?? new ReteCore.Telemetry.QueuedActivitySink();
+                _history = new ReteCore.Telemetry.RingBufferActivitySink(options.SnapshotHistoryCapacity);
+                var composite = new ReteCore.Telemetry.CompositeActivitySink();
+                composite.Add(LiveActivitySink);
+                composite.Add(_history);
+                _installedSink = composite;
+                ReteCore.Telemetry.NetworkActivity.Sink = composite;
+            }
             _autoRefreshOnPropertyChanged = options.AutoRefreshOnPropertyChanged;
             _rollbackBoundaryMode = options.RollbackBoundaryMode;
             _rollbackConflictPolicy = options.RollbackConflictPolicy;
@@ -331,6 +391,108 @@ namespace ReteEngine
                 }
             };
         }
+
+        /// Gets the live activity sink installed by this engine, or null when live activity tracking is disabled.
+        /// </summary>
+        public ReteCore.Telemetry.INetworkActivitySink? LiveActivitySink { get; private set; }
+
+        /// <summary>
+        /// Stops live activity reporting if this engine's sink is the active one.
+        /// </summary>
+        public void DisableLiveActivityTracking()
+        {
+            if (_installedSink != null && ReferenceEquals(ReteCore.Telemetry.NetworkActivity.Sink, _installedSink))
+            {
+                ReteCore.Telemetry.NetworkActivity.Sink = ReteCore.Telemetry.NullActivitySink.Instance;
+            }
+            _installedSink = null;
+            LiveActivitySink = null;
+        }
+
+        /// <summary>
+        /// Captures a frozen copy of the network now, on the calling thread, without any locking. Call it from the thread
+        /// that drives the engine, between operations (or from a rule action to capture mid-fire state). From any other
+        /// thread use <see cref="RequestSnapshotAsync"/>. Requires <see cref="ReteEngineOptions.EnableSnapshots"/>.
+        /// </summary>
+        /// <param name="options">What to capture; null uses the defaults.</param>
+        /// <returns>An immutable snapshot that no longer depends on the engine.</returns>
+        /// <exception cref="InvalidOperationException">Snapshots are not enabled.</exception>
+        public NetworkSnapshot CaptureSnapshot(NetworkSnapshotOptions? options = null)
+        {
+            if (!_snapshotsEnabled)
+            {
+                throw new InvalidOperationException("Snapshots are not enabled. Set ReteEngineOptions.EnableSnapshots.");
+            }
+            return BuildSnapshot(options);
+        }
+
+        /// <summary>
+        /// Requests a snapshot from any thread. The engine takes it on its own thread at the start of its next operation
+        /// (Assert, Retract, Update, Refresh, FireAll, FireGroup or a property change), so the only pause is the copy itself
+        /// and nothing is locked at any other time. The task completes once the engine next runs an operation; an idle engine
+        /// does not complete it until then. A request made while another is pending shares that request (and its options).
+        /// </summary>
+        /// <param name="options">What to capture; null uses the defaults.</param>
+        /// <returns>A task that completes with the snapshot.</returns>
+        /// <exception cref="InvalidOperationException">Snapshots are not enabled.</exception>
+        public Task<NetworkSnapshot> RequestSnapshotAsync(NetworkSnapshotOptions? options = null)
+        {
+            if (!_snapshotsEnabled)
+            {
+                throw new InvalidOperationException("Snapshots are not enabled. Set ReteEngineOptions.EnableSnapshots.");
+            }
+
+            var request = new SnapshotRequest(options);
+            var existing = Interlocked.CompareExchange(ref _pendingSnapshot, request, null);
+            return (existing ?? request).Completion.Task;
+        }
+
+        /// <summary>
+        /// Serves a pending snapshot request on the engine's thread. Costs one volatile read when snapshots are off or idle.
+        /// </summary>
+        private void SnapshotCheckpoint()
+        {
+            if (Volatile.Read(ref _pendingSnapshot) == null)
+            {
+                return;
+            }
+
+            var request = Interlocked.Exchange(ref _pendingSnapshot, null);
+            if (request == null)
+            {
+                return;
+            }
+
+            try
+            {
+                request.Completion.SetResult(BuildSnapshot(request.Options));
+            }
+            catch (Exception ex)
+            {
+                request.Completion.SetException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Creates a snapshot representing the current state of the network.
+        /// </summary>
+        /// <param name="options">Optional parameters to customize snapshot generation.</param>
+        /// <returns>A NetworkSnapshot reflecting the latest network state.</returns>
+        private NetworkSnapshot BuildSnapshot(NetworkSnapshotOptions? options)
+        {
+            var graph = BuildNetworkGraph();
+            var history = _history?.ToList() ?? Array.Empty<ReteCore.Telemetry.NetworkActivityEvent>();
+            var snapshot = NetworkSnapshotBuilder.Build(_root, graph, history, options);
+            LatestSnapshot = snapshot;
+            return snapshot;
+        }
+
+        /// <summary>
+        /// Gets the most recent snapshot taken with <see cref="CaptureSnapshot"/>, or null. A new capture replaces it.
+        /// </summary>
+        public NetworkSnapshot? LatestSnapshot { get; private set; }
+
+        /// <summary>
 
         /// <summary>
         /// Gets the beta node registry. Returns null if sharing is disabled.
@@ -438,6 +600,7 @@ namespace ReteEngine
         /// <returns>The current instance of the ReteEngine.</returns>
         public ReteEngine Assert(params object[] facts)
         {
+            SnapshotCheckpoint();
             foreach (var fact in facts)
             {
                 Assert(fact);
@@ -461,6 +624,7 @@ namespace ReteEngine
                     {
                         if (sender != null)
                         {
+                            SnapshotCheckpoint();
                             _agenda.AdvanceFactRevision(sender);
                             _root.Refresh(sender, args.PropertyName ?? string.Empty);
                         }
@@ -482,6 +646,7 @@ namespace ReteEngine
         public void Refresh(object fact, string propertyName = null)
         {
             if (fact == null) { return; }
+            SnapshotCheckpoint();
             _root.Refresh(fact, propertyName);
         }
 
@@ -492,6 +657,7 @@ namespace ReteEngine
         /// <returns>The current instance of the ReteEngine.</returns>
         public ReteEngine Retract(params object[] facts)
         {
+            SnapshotCheckpoint();
             foreach (var fact in facts)
             {
                 Retract(fact);
@@ -546,6 +712,7 @@ namespace ReteEngine
         /// <returns>The current instance of the ReteEngine.</returns>
         public ReteEngine FireAll()
         {
+            SnapshotCheckpoint();
             EnsureRulesCanFire();
             ReplayWorkingMemoryIfNeeded();
             _agenda.FireAll();
@@ -566,6 +733,7 @@ namespace ReteEngine
         /// </summary>
         public ReteEngine FireGroup(string groupName)
         {
+            SnapshotCheckpoint();
             EnsureRulesCanFire();
             ReplayWorkingMemoryIfNeeded();
             _agenda.FireGroup(groupName);
@@ -605,6 +773,7 @@ namespace ReteEngine
         {
             if (facts == null) return this;
 
+            SnapshotCheckpoint();
             foreach (var fact in facts)
             {
                 UpdateFact(fact, null);
@@ -622,6 +791,7 @@ namespace ReteEngine
         /// <returns>The current engine.</returns>
         public ReteEngine Update(object fact, string? propertyName)
         {
+            SnapshotCheckpoint();
             UpdateFact(fact, propertyName);
             return this;
         }

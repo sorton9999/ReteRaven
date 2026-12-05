@@ -13,6 +13,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -75,12 +77,17 @@ namespace ReteCore
             if (_predicate(token))
             {
                 _passedTokens.Add(token);
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, token);
                 foreach (var s in _successors) s.Assert(token);
+            }
+            else if (NetworkActivity.Enabled)
+            {
+                NetworkActivity.Publish(NetworkActivityKind.JoinMiss, this, token);
             }
         }
 
         /// <summary>
-        /// Removes a retracted <see cref="Token"/> from <see cref="_passedTokens"/> and cascades 
+        /// Removes a retracted <see cref="Token"/> from <see cref="_passedTokens"/> and cascades
         /// the retraction downstream if it had previously passed this filter.
         /// </summary>
         /// <param name="fact">The <see cref="Token"/> being retracted.</param>
@@ -90,6 +97,7 @@ namespace ReteCore
 
             if (_passedTokens.Remove(token))
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, token);
                 foreach (var s in _successors) s.Retract(token);
             }
         }

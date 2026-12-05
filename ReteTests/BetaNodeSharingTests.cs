@@ -1,4 +1,4 @@
-//-----------------------------------------------------------------------
+﻿//-----------------------------------------------------------------------
 // <copyright file="BetaNodeSharingTests.cs">
 //     Copyright (c) Steven Orton. All rights reserved.
 //     Licensed under the GNU Lesser General Public License v2.1.
@@ -28,7 +28,7 @@ namespace ReteTests
         public BetaNodeSharingTests()
         {
             // Create engine with sharing enabled (default)
-            _engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            _engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
         }
 
         public void Dispose()
@@ -350,7 +350,7 @@ namespace ReteTests
         public void MemoryReductionMeasurement_SharedNodesAreFewer()
         {
             // Arrange: Create rules with and without sharing
-            var engineWithSharing = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            var engineWithSharing = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
             var engineNoSharing = new ReteEngine.ReteEngine(enableBetaNodeSharing: false);
 
             const int ruleCount = 5;
@@ -410,7 +410,7 @@ namespace ReteTests
         public void OrJoin_ShouldShareNodesAndFireCorrectly_WhenAnyPredicateMatches()
         {
             // Arrange
-            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
             int rule1Fires = 0;
             int rule2Fires = 0;
 
@@ -462,7 +462,7 @@ namespace ReteTests
         public void AndNotJoin_ShouldShareNodesAndFireCorrectly_WhenConditionIsNegated()
         {
             // Arrange
-            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
             int rule1Fires = 0;
             int rule2Fires = 0;
 
@@ -503,7 +503,7 @@ namespace ReteTests
         public void PureNotJoin_ShouldShareNodesAndFireCorrectly_WhenRightSideIsCompletelyAbsent()
         {
             // Arrange
-            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
             int rule1Fires = 0;
             int rule2Fires = 0;
 
@@ -533,7 +533,7 @@ namespace ReteTests
             Assert.Equal(1, rule2Fires);
 
             // Act Step 2: Clear state and assert a critical factor that blocks execution
-            var engineSecondRun = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            var engineSecondRun = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
             int blockedFires = 0;
             engineSecondRun.Begin("BlockedRule")
                 .Where<Product>("P", p => p.Category == "Electronics")
@@ -559,7 +559,7 @@ namespace ReteTests
         public void CombinedPipeline_ShouldShareAllNodeTypesAndMaintainCorrectBehaviorAcrossComplexChains()
         {
             // Arrange
-            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true);
+            var engine = new ReteEngine.ReteEngine(enableBetaNodeSharing: true, enableBetaNodeStatisticsTracking: true);
             int rule1Executions = 0;
             int rule2Executions = 0;
 

@@ -5,6 +5,7 @@ var class_rete_core_1_1_beta_node_registry =
     [ "GetCachedBetaNodeCount", "class_rete_core_1_1_beta_node_registry.html#a30b17b37b2fad4dc6bbe68d4fc20477f", null ],
     [ "GetCachedJoinPairCount", "class_rete_core_1_1_beta_node_registry.html#a45b9c0c7b7bd079b34b52b7c75567d19", null ],
     [ "GetCachedNotNodeCount", "class_rete_core_1_1_beta_node_registry.html#a3811b37d9ae4522a4723b294a5c69773", null ],
+    [ "GetNodeHitMissStatistics", "class_rete_core_1_1_beta_node_registry.html#ae34d69d808a3951243ce18b007dbabf7", null ],
     [ "GetOrCreateAggregationPair", "class_rete_core_1_1_beta_node_registry.html#acc51af3dc2a3f8b40f853e4632e524b1", null ],
     [ "GetOrCreateBetaMemory", "class_rete_core_1_1_beta_node_registry.html#a3cc9ba1263d2d402eb7e06b16dd6c187", null ],
     [ "GetOrCreateFilterPair", "class_rete_core_1_1_beta_node_registry.html#afb0d84c8765f95057366718d479cff42", null ],
@@ -18,5 +19,6 @@ var class_rete_core_1_1_beta_node_registry =
     [ "groupNode", "class_rete_core_1_1_beta_node_registry.html#a20f3f051e7b8a2332e399e28f5cbe726", null ],
     [ "IReteNode", "class_rete_core_1_1_beta_node_registry.html#ad0f11b10a6ac3281b8e893637b1498ab", null ],
     [ "joinNode", "class_rete_core_1_1_beta_node_registry.html#a734799e9c124d2a147991b59bfdf387f", null ],
-    [ "EnableConsoleTraceLogging", "class_rete_core_1_1_beta_node_registry.html#aac18a5e3a30132003fae6f3fadfa54ee", null ]
+    [ "EnableConsoleTraceLogging", "class_rete_core_1_1_beta_node_registry.html#aac18a5e3a30132003fae6f3fadfa54ee", null ],
+    [ "EnableStatisticsTracking", "class_rete_core_1_1_beta_node_registry.html#a8e568d5a74b776bbc5dddf89e7509248", null ]
 ];

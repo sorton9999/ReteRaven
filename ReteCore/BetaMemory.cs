@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -81,6 +83,7 @@ namespace ReteCore
             {
                 if (Tokens.Any(t => t.Equals(token))) { return; }
                 _tokens.Add(token);
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, token);
                 foreach (var node in _successors)
                 {
                     node.Assert(token);
@@ -114,6 +117,7 @@ namespace ReteCore
             foreach (var t in toRemove)
             {
                 _tokens.Remove(t);
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, t);
                 foreach (var node in _successors) { node.Retract(t); }
             }
         }

@@ -1,5 +1,7 @@
 var namespace_rete_core =
 [
+    [ "Telemetry", "namespace_rete_core_1_1_telemetry.html", "namespace_rete_core_1_1_telemetry" ],
+    [ "Visualization", "namespace_rete_core_1_1_visualization.html", "namespace_rete_core_1_1_visualization" ],
     [ "Activation", "class_rete_core_1_1_activation.html", "class_rete_core_1_1_activation" ],
     [ "Agenda", "class_rete_core_1_1_agenda.html", "class_rete_core_1_1_agenda" ],
     [ "AgendaFocusStackChangedEventArgs", "class_rete_core_1_1_agenda_focus_stack_changed_event_args.html", "class_rete_core_1_1_agenda_focus_stack_changed_event_args" ],

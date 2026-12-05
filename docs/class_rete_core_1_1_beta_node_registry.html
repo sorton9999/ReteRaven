@@ -27,7 +27,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="asciiraven.png"/></td>
   <td id="projectalign">
-   <div id="projectname">ReteRaven<span id="projectnumber">&#160;1.5.2</span>
+   <div id="projectname">ReteRaven<span id="projectnumber">&#160;1.5.4</span>
    </div>
    <div id="projectbrief">A Rete-based rules engine and builder</div>
   </td>
@@ -117,6 +117,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3811b37d9ae4522a4723b294a5c69773" id="r_a3811b37d9ae4522a4723b294a5c69773"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a3811b37d9ae4522a4723b294a5c69773">GetCachedNotNodeCount</a> ()</td></tr>
 <tr class="memitem:a45b9c0c7b7bd079b34b52b7c75567d19" id="r_a45b9c0c7b7bd079b34b52b7c75567d19"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a45b9c0c7b7bd079b34b52b7c75567d19">GetCachedJoinPairCount</a> ()</td></tr>
 <tr class="memitem:a51962bf92afd83e26b45d5d3d2ba4676" id="r_a51962bf92afd83e26b45d5d3d2ba4676"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a51962bf92afd83e26b45d5d3d2ba4676">GetTotalCachedNodeCount</a> ()</td></tr>
+<tr class="memitem:ae34d69d808a3951243ce18b007dbabf7" id="r_ae34d69d808a3951243ce18b007dbabf7"><td class="memItemLeft">IReadOnlyDictionary&lt; <a class="el" href="#ad0f11b10a6ac3281b8e893637b1498ab">IReteNode</a>,(int Hits, int Misses)&gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae34d69d808a3951243ce18b007dbabf7">GetNodeHitMissStatistics</a> ()</td></tr>
+<tr class="memdesc:ae34d69d808a3951243ce18b007dbabf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a point-in-time snapshot of hit/miss counts recorded against each individual physical cached node instance (e.g. a specific <a class="el" href="class_rete_core_1_1_beta_memory.html" title="The BetaMemory class represents a node in a Rete network that stores partial matches (tokens) of fact...">BetaMemory</a> or <a class="el" href="class_rete_core_1_1_join_node.html" title="Represents a join node in a RETE network that combines partial matches from the left input with facts...">JoinNode</a>), as opposed to the aggregate per-cache-type counters reported by <a class="el" href="#a2253fa61865f023679eabd3a92e3b223" title="Returns diagnostic statistics about cache performance.">GetStatistics</a>. This lets callers - such as the network visualizer - identify precisely which shared node is driving a cache's hit rate, which is especially useful for diagnosing whether Beta-Node Sharing is paying off for a specific rule prefix rather than only seeing an aggregate percentage across the whole network.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -131,6 +133,8 @@ Public Attributes</h2></td></tr>
 Properties</h2></td></tr>
 <tr class="memitem:aac18a5e3a30132003fae6f3fadfa54ee" id="r_aac18a5e3a30132003fae6f3fadfa54ee"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aac18a5e3a30132003fae6f3fadfa54ee">EnableConsoleTraceLogging</a><code> [get, set]</code></td></tr>
 <tr class="memdesc:aac18a5e3a30132003fae6f3fadfa54ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controls whether the registry writes diagnostic Console.WriteLine trace messages. Disabled by default.  <br /></td></tr>
+<tr class="memitem:a8e568d5a74b776bbc5dddf89e7509248" id="r_a8e568d5a74b776bbc5dddf89e7509248"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8e568d5a74b776bbc5dddf89e7509248">EnableStatisticsTracking</a> = true<code> [get, set]</code></td></tr>
+<tr class="memdesc:a8e568d5a74b776bbc5dddf89e7509248"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controls whether the registry collects aggregate and per-node cache hit/miss statistics (used by <a class="el" href="#a2253fa61865f023679eabd3a92e3b223" title="Returns diagnostic statistics about cache performance.">GetStatistics</a>, <a class="el" href="#ae34d69d808a3951243ce18b007dbabf7" title="Returns a point-in-time snapshot of hit/miss counts recorded against each individual physical cached ...">GetNodeHitMissStatistics</a>, and the network visualizer). Enabled by default. Disable in performance-sensitive, long-running scenarios where these diagnostics are not needed, to avoid the per-node dictionary bookkeeping/growth.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A registry for reusing shared beta memory nodes and join node pairs across multiple rules. This enables beta-node sharing: when two rules request the same (previousNode, patternSignature) pair, they receive the same physical node instance, dramatically reducing memory footprint and improving token propagation efficiency. </p>
@@ -235,6 +239,26 @@ Properties</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae34d69d808a3951243ce18b007dbabf7" name="ae34d69d808a3951243ce18b007dbabf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae34d69d808a3951243ce18b007dbabf7">&#9670;&#160;</a></span>GetNodeHitMissStatistics()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">IReadOnlyDictionary&lt; <a class="el" href="#ad0f11b10a6ac3281b8e893637b1498ab">IReteNode</a>,(int Hits, int Misses)&gt; ReteCore.BetaNodeRegistry.GetNodeHitMissStatistics </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns a point-in-time snapshot of hit/miss counts recorded against each individual physical cached node instance (e.g. a specific <a class="el" href="class_rete_core_1_1_beta_memory.html" title="The BetaMemory class represents a node in a Rete network that stores partial matches (tokens) of fact...">BetaMemory</a> or <a class="el" href="class_rete_core_1_1_join_node.html" title="Represents a join node in a RETE network that combines partial matches from the left input with facts...">JoinNode</a>), as opposed to the aggregate per-cache-type counters reported by <a class="el" href="#a2253fa61865f023679eabd3a92e3b223" title="Returns diagnostic statistics about cache performance.">GetStatistics</a>. This lets callers - such as the network visualizer - identify precisely which shared node is driving a cache's hit rate, which is especially useful for diagnosing whether Beta-Node Sharing is paying off for a specific rule prefix rather than only seeing an aggregate percentage across the whole network. </p>
+<dl class="section return"><dt>Returns</dt><dd>A read-only mapping from physical node instance to its recorded (Hits, Misses) counts. A node present in this mapping with <code>Misses == 1</code> and <code>Hits == 0</code> was created once and never subsequently reused; a node with <code>Hits &gt; 0</code> has been shared by at least that many additional rule definitions beyond the one that originally created it. </dd></dl>
 
 </div>
 </div>
@@ -575,6 +599,30 @@ Properties</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Controls whether the registry writes diagnostic Console.WriteLine trace messages. Disabled by default. </p>
+
+</div>
+</div>
+<a id="a8e568d5a74b776bbc5dddf89e7509248" name="a8e568d5a74b776bbc5dddf89e7509248"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e568d5a74b776bbc5dddf89e7509248">&#9670;&#160;</a></span>EnableStatisticsTracking</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ReteCore.BetaNodeRegistry.EnableStatisticsTracking = true</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span><span class="mlabel set">set</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Controls whether the registry collects aggregate and per-node cache hit/miss statistics (used by <a class="el" href="#a2253fa61865f023679eabd3a92e3b223" title="Returns diagnostic statistics about cache performance.">GetStatistics</a>, <a class="el" href="#ae34d69d808a3951243ce18b007dbabf7" title="Returns a point-in-time snapshot of hit/miss counts recorded against each individual physical cached ...">GetNodeHitMissStatistics</a>, and the network visualizer). Enabled by default. Disable in performance-sensitive, long-running scenarios where these diagnostics are not needed, to avoid the per-node dictionary bookkeeping/growth. </p>
 
 </div>
 </div>

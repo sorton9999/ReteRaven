@@ -1,4 +1,4 @@
-// -----------------------------------------------------------------------
+﻿// -----------------------------------------------------------------------
 // <copyright file="AllNode.cs">
 //     Copyright (c) Steven Orton. All rights reserved.
 //     Licensed under the GNU Lesser General Public License v2.1.
@@ -9,6 +9,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
+using ReteCore.Telemetry;
 
 namespace ReteCore
 {
@@ -135,6 +137,7 @@ namespace ReteCore
         /// <param name="factOrToken">The fact or token to assert.</param>
         public void Assert(object factOrToken)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, factOrToken);
             if (factOrToken is Token token)
             {
                 AssertLeft(token);
@@ -210,6 +213,7 @@ namespace ReteCore
         /// <param name="factOrToken">The fact or token to retract.</param>
         public void Retract(object factOrToken)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, factOrToken);
             if (factOrToken is Token token)
             {
                 RetractLeft(token);
@@ -282,6 +286,7 @@ namespace ReteCore
         /// <param name="propertyName">The name of the property that changed, if applicable.</param>
         public void Refresh(object factOrToken, string propertyName)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, factOrToken);
             // For our purposes, simply delegate: if token, refresh left; if fact, refresh right
             if (factOrToken is Token token) RefreshLeft(token);
             else RefreshRight(factOrToken, propertyName);
@@ -352,7 +357,9 @@ namespace ReteCore
         {
             // Store as a read-only list to avoid external mutation
             var snapshot = matches.ToList().AsReadOnly();
-            return new Token(leftToken, _alias, snapshot);
+            var aggregated = new Token(leftToken, _alias, snapshot);
+            if (NetworkActivity.Enabled) NetworkActivity.Link(leftToken, aggregated);
+            return aggregated;
         }
 
         /// <summary>
@@ -360,14 +367,22 @@ namespace ReteCore
         /// its successors. The token passed to this method is typically an aggregated token that includes a left token and its corresponding matches from the right memory. 
         /// </summary>
         /// <param name="token">The token to propagate.</param>
-        private void PropagateAssert(Token token) => _successors.ForEach(s => s.Assert(token));
+        private void PropagateAssert(Token token)
+        {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, token);
+            _successors.ForEach(s => s.Assert(token));
+        }
 
         /// <summary>
         /// Removes the given token from all successor nodes by calling their Retract method. This method is used to retract the aggregated tokens produced by this AllNode 
         /// from its successors when the underlying matches change (e.g., when a new fact is added or removed from the right memory that affects the matches for a left token). 
         /// </summary>
         /// <param name="token">The token to retract.</param>
-        private void PropagateRetract(Token token) => _successors.ForEach(s => s.Retract(token));
+        private void PropagateRetract(Token token)
+        {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, token);
+            _successors.ForEach(s => s.Retract(token));
+        }
 
         /// <summary>
         /// Prints the current state of the AllNode for debugging purposes. This method outputs the name of the node, the number of left tokens and right facts currently stored, and 

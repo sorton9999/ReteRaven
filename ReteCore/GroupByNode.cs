@@ -13,6 +13,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -135,7 +137,12 @@ namespace ReteCore
         public void Assert(object fact)
         {
             if (fact is not TRightFact typedFact) return;
-            if (_filter != null && !_filter(typedFact)) return;
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, fact);
+            if (_filter != null && !_filter(typedFact))
+            {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinMiss, this, fact);
+                return;
+            }
 
             TKey key = _keySelector(typedFact);
             _factToKey[typedFact] = key;
@@ -159,6 +166,7 @@ namespace ReteCore
         {
             if (fact is not TRightFact typedFact) return;
             if (!_factToKey.Remove(typedFact, out var oldKey)) return;
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
 
             if (_buckets.TryGetValue(oldKey, out var list))
             {
@@ -180,6 +188,7 @@ namespace ReteCore
         public void Refresh(object fact, string propertyName)
         {
             if (fact is not TRightFact typedFact) return;
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
 
             bool wasTracked = _factToKey.TryGetValue(typedFact, out var oldKey);
             bool stillMatchesFilter = _filter == null || _filter(typedFact);
@@ -243,6 +252,11 @@ namespace ReteCore
             var fullToken = new Token(baseToken, _valueName, aggResult);
 
             _lastPropagatedTokens[key] = fullToken;
+            if (NetworkActivity.Enabled)
+            {
+                if (list.Count > 0) NetworkActivity.Link(list[^1]!, fullToken);
+                NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, fullToken);
+            }
             foreach (var s in _successors) s.Assert(fullToken);
         }
 

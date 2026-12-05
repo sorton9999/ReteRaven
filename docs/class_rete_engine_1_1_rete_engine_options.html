@@ -27,7 +27,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="asciiraven.png"/></td>
   <td id="projectalign">
-   <div id="projectname">ReteRaven<span id="projectnumber">&#160;1.5.2</span>
+   <div id="projectname">ReteRaven<span id="projectnumber">&#160;1.5.4</span>
    </div>
    <div id="projectbrief">A Rete-based rules engine and builder</div>
   </td>
@@ -103,6 +103,16 @@ Properties</h2></td></tr>
 <tr class="memdesc:a2d2c01f5964b273c58d4b7cdcc578cc4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets whether compatible beta nodes may be shared across rules.  <br /></td></tr>
 <tr class="memitem:a8047e3efc1026017dbc22141d52c30b7" id="r_a8047e3efc1026017dbc22141d52c30b7"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a8047e3efc1026017dbc22141d52c30b7">EnableConditionTraceLogging</a> = false<code> [get, set]</code></td></tr>
 <tr class="memdesc:a8047e3efc1026017dbc22141d52c30b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets whether condition trace logging is enabled.  <br /></td></tr>
+<tr class="memitem:a21c10a39a3f264144578f83dcc1ff335" id="r_a21c10a39a3f264144578f83dcc1ff335"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a21c10a39a3f264144578f83dcc1ff335">EnableBetaNodeStatisticsTracking</a> = false<code> [get]</code></td></tr>
+<tr class="memdesc:a21c10a39a3f264144578f83dcc1ff335"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets whether the beta-node registry collects aggregate and per-node cache hit/miss statistics (used by <a class="el" href="class_rete_engine_1_1_rete_engine.html#aae40d15e26860f290a3bc91424611638" title="Gets diagnostic statistics about beta-node cache performance.">ReteEngine.GetBetaNodeRegistryStatistics</a> and the network visualizer). Disabled by default; enable it when you want cache hit/miss diagnostics, at the cost of a small amount of bookkeeping per node lookup.  <br /></td></tr>
+<tr class="memitem:aec3a94c16d8104a236cd038051dacdc1" id="r_aec3a94c16d8104a236cd038051dacdc1"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aec3a94c16d8104a236cd038051dacdc1">EnableLiveActivityTracking</a> = false<code> [get]</code></td></tr>
+<tr class="memdesc:aec3a94c16d8104a236cd038051dacdc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets whether the engine reports network activity (fact travel through nodes) to a sink. Disabled by default. The sink is process-wide, so the most recently created engine with this enabled owns it.  <br /></td></tr>
+<tr class="memitem:abb54d4072391705f857b473cb98d29cd" id="r_abb54d4072391705f857b473cb98d29cd"><td class="memItemLeft">ReteCore.Telemetry.? INetworkActivitySink&#160;</td><td class="memItemRight"><a class="el" href="#abb54d4072391705f857b473cb98d29cd">LiveActivitySink</a><code> [get]</code></td></tr>
+<tr class="memdesc:abb54d4072391705f857b473cb98d29cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets the sink used when <a class="el" href="#aec3a94c16d8104a236cd038051dacdc1" title="Gets or sets whether the engine reports network activity (fact travel through nodes) to a sink....">EnableLiveActivityTracking</a> is true. When null, a <a class="el" href="class_rete_core_1_1_telemetry_1_1_queued_activity_sink.html" title="A sink that decouples the engine thread from the consumer. OnActivity only enqueues (never blocks and...">ReteCore.Telemetry.QueuedActivitySink</a> with default limits is created.  <br /></td></tr>
+<tr class="memitem:ae8ee9adc1d934df9bad00b9e05ae5e85" id="r_ae8ee9adc1d934df9bad00b9e05ae5e85"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ae8ee9adc1d934df9bad00b9e05ae5e85">SnapshotHistoryCapacity</a> = 1000<code> [get]</code></td></tr>
+<tr class="memdesc:ae8ee9adc1d934df9bad00b9e05ae5e85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets how many recent events are retained for snapshots when live activity tracking is on. Default 1,000.  <br /></td></tr>
+<tr class="memitem:a143c99534d0f968a2dd109ef4ca12a21" id="r_a143c99534d0f968a2dd109ef4ca12a21"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a143c99534d0f968a2dd109ef4ca12a21">EnableSnapshots</a> = false<code> [get]</code></td></tr>
+<tr class="memdesc:a143c99534d0f968a2dd109ef4ca12a21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets whether <code>CaptureSnapshot</code> and <code>RequestSnapshotAsync</code> are available. Disabled by default. Nothing is locked in either case; a request is served by the engine thread at its next operation.  <br /></td></tr>
 <tr class="memitem:a773cb23731712458dde6c56118fd828a" id="r_a773cb23731712458dde6c56118fd828a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a773cb23731712458dde6c56118fd828a">AutoRefreshOnPropertyChanged</a> = true<code> [get]</code></td></tr>
 <tr class="memdesc:a773cb23731712458dde6c56118fd828a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets or sets whether the engine subscribes to INotifyPropertyChanged facts and refreshes the network automatically when those facts change. When disabled, callers must explicitly call Update or Refresh after a change. This setting does not prevent the fact object itself from being mutated.  <br /></td></tr>
 <tr class="memitem:ac5be13a5236a68f9013e9ff258e979a0" id="r_ac5be13a5236a68f9013e9ff258e979a0"><td class="memItemLeft"><a class="el" href="namespace_rete_engine.html#af85332c650db1e9592de57e5c8e67b1b">RollbackBoundaryMode</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac5be13a5236a68f9013e9ff258e979a0">RollbackBoundaryMode</a> = <a class="el" href="namespace_rete_engine.html#af85332c650db1e9592de57e5c8e67b1ba6ba6b42838841d86a9e11f1b47a01a27">RollbackBoundaryMode.PublishedFactChangesOnly</a><code> [get]</code></td></tr>
@@ -163,6 +173,30 @@ Properties</h2></td></tr>
 
 </div>
 </div>
+<a id="a21c10a39a3f264144578f83dcc1ff335" name="a21c10a39a3f264144578f83dcc1ff335"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21c10a39a3f264144578f83dcc1ff335">&#9670;&#160;</a></span>EnableBetaNodeStatisticsTracking</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ReteEngine.ReteEngineOptions.EnableBetaNodeStatisticsTracking = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets or sets whether the beta-node registry collects aggregate and per-node cache hit/miss statistics (used by <a class="el" href="class_rete_engine_1_1_rete_engine.html#aae40d15e26860f290a3bc91424611638" title="Gets diagnostic statistics about beta-node cache performance.">ReteEngine.GetBetaNodeRegistryStatistics</a> and the network visualizer). Disabled by default; enable it when you want cache hit/miss diagnostics, at the cost of a small amount of bookkeeping per node lookup. </p>
+
+</div>
+</div>
 <a id="a8047e3efc1026017dbc22141d52c30b7" name="a8047e3efc1026017dbc22141d52c30b7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8047e3efc1026017dbc22141d52c30b7">&#9670;&#160;</a></span>EnableConditionTraceLogging</h2>
 
@@ -184,6 +218,78 @@ Properties</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Gets or sets whether condition trace logging is enabled. </p>
+
+</div>
+</div>
+<a id="aec3a94c16d8104a236cd038051dacdc1" name="aec3a94c16d8104a236cd038051dacdc1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec3a94c16d8104a236cd038051dacdc1">&#9670;&#160;</a></span>EnableLiveActivityTracking</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ReteEngine.ReteEngineOptions.EnableLiveActivityTracking = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets or sets whether the engine reports network activity (fact travel through nodes) to a sink. Disabled by default. The sink is process-wide, so the most recently created engine with this enabled owns it. </p>
+
+</div>
+</div>
+<a id="a143c99534d0f968a2dd109ef4ca12a21" name="a143c99534d0f968a2dd109ef4ca12a21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a143c99534d0f968a2dd109ef4ca12a21">&#9670;&#160;</a></span>EnableSnapshots</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool ReteEngine.ReteEngineOptions.EnableSnapshots = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets or sets whether <code>CaptureSnapshot</code> and <code>RequestSnapshotAsync</code> are available. Disabled by default. Nothing is locked in either case; a request is served by the engine thread at its next operation. </p>
+
+</div>
+</div>
+<a id="abb54d4072391705f857b473cb98d29cd" name="abb54d4072391705f857b473cb98d29cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb54d4072391705f857b473cb98d29cd">&#9670;&#160;</a></span>LiveActivitySink</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ReteCore.Telemetry.? INetworkActivitySink ReteEngine.ReteEngineOptions.LiveActivitySink</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets or sets the sink used when <a class="el" href="#aec3a94c16d8104a236cd038051dacdc1" title="Gets or sets whether the engine reports network activity (fact travel through nodes) to a sink....">EnableLiveActivityTracking</a> is true. When null, a <a class="el" href="class_rete_core_1_1_telemetry_1_1_queued_activity_sink.html" title="A sink that decouples the engine thread from the consumer. OnActivity only enqueues (never blocks and...">ReteCore.Telemetry.QueuedActivitySink</a> with default limits is created. </p>
 
 </div>
 </div>
@@ -256,6 +362,30 @@ Properties</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Gets or sets the idempotency guarantee mode for rollback operations. </p>
+
+</div>
+</div>
+<a id="ae8ee9adc1d934df9bad00b9e05ae5e85" name="ae8ee9adc1d934df9bad00b9e05ae5e85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae8ee9adc1d934df9bad00b9e05ae5e85">&#9670;&#160;</a></span>SnapshotHistoryCapacity</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ReteEngine.ReteEngineOptions.SnapshotHistoryCapacity = 1000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets or sets how many recent events are retained for snapshots when live activity tracking is on. Default 1,000. </p>
 
 </div>
 </div>

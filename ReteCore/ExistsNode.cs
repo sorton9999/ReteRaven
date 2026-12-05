@@ -12,6 +12,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using ReteCore.Telemetry;
+
 namespace ReteCore
 {
     /// <summary>
@@ -152,6 +154,7 @@ namespace ReteCore
         /// <param name="factOrToken">The fact or token this operation is acting upon.</param>
         public void Assert(object factOrToken)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, factOrToken);
             if (factOrToken is Token token)
             {
                 AssertLeft(token);
@@ -174,6 +177,7 @@ namespace ReteCore
 
             if (count > 0 && !wasSatisfied) PropagateAssert(token);
             else if (count == 0 && wasSatisfied) PropagateRetract(token);
+            else if (count == 0 && NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinMiss, this, token);
         }
 
         /// <summary>
@@ -218,6 +222,7 @@ namespace ReteCore
         /// <param name="factOrToken">The fact or token this operation is acting upon.</param>
         public void Retract(object factOrToken)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, factOrToken);
             if (factOrToken is Token token)
             {
                 RetractLeft(token);
@@ -275,6 +280,7 @@ namespace ReteCore
         /// <param name="propertyName">The name of the property in the fact cell that is being updated.</param>
         public void Refresh(object factOrToken, string propertyName)
         {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, factOrToken);
             if (factOrToken is Token token)
             {
                 RefreshLeft(token, propertyName);
@@ -352,7 +358,11 @@ namespace ReteCore
         /// logic and potentially propagate it further down the network. 
         /// </summary>
         /// <param name="token">The token to send to each successor.</param>
-        private void PropagateAssert(Token token) => _successors.ForEach(s => s.Assert(token));
+        private void PropagateAssert(Token token)
+        {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.JoinHit, this, token);
+            _successors.ForEach(s => s.Assert(token));
+        }
 
         /// <summary>
         /// Propagates a retraction of a token to all successor nodes. This method is called when a 
@@ -362,7 +372,11 @@ namespace ReteCore
         /// accordingly and potentially retract it further down the network. 
         /// </summary>
         /// <param name="token">The token to retract from each successor.</param>
-        private void PropagateRetract(Token token) => _successors.ForEach(s => s.Retract(token));
+        private void PropagateRetract(Token token)
+        {
+            if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, token);
+            _successors.ForEach(s => s.Retract(token));
+        }
 
         /// <summary>
         /// Prints the internal state of this ExistsNode for debugging purposes. This method provides a 
