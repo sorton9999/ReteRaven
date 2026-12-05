@@ -192,23 +192,56 @@ namespace ReteEngine
         /// A private flag to track whether the ReteEngine has been disposed.
         /// </summary>
         private bool _disposed;
+        /// <summary>
+        /// Indicates snapshotting is enabled
+        /// </summary>
         private bool _snapshotsEnabled;
+        /// <summary>
+        /// Holds the current pending snapshot
+        /// </summary>
         private SnapshotRequest? _pendingSnapshot;
 
+        /// <summary>
+        /// Represents one pending cooperative snapshot request.
+        /// The request is queued by <c>RequestSnapshotAsync</c> and completed at the next
+        /// engine operation checkpoint on the engine thread.
+        /// </summary>
         private sealed class SnapshotRequest
         {
+            /// <summary>
+            /// Initializes a new pending request with optional snapshot options.
+            /// </summary>
+            /// <param name="options">Snapshot capture options, or null for defaults.</param>
             public SnapshotRequest(NetworkSnapshotOptions? options)
             {
                 Options = options;
             }
 
+            /// <summary>
+            /// Gets the options to use when the snapshot is built.
+            /// </summary>
             public NetworkSnapshotOptions? Options { get; }
+
+            /// <summary>
+            /// Gets the completion source for the asynchronous requester.
+            /// Continuations run asynchronously to avoid executing caller continuations
+            /// inline on the engine thread.
+            /// </summary>
             public TaskCompletionSource<NetworkSnapshot> Completion { get; } =
                 new(TaskCreationOptions.RunContinuationsAsynchronously);
         }
-        private ReteCore.Telemetry.INetworkActivitySink? _installedSink;
-        private ReteCore.Telemetry.RingBufferActivitySink? _history;
 
+        /// <summary>
+        /// Holds the process-wide sink instance installed by this engine when live activity
+        /// tracking is enabled (typically a composite sink). Used to avoid uninstalling a sink
+        /// that was replaced by another engine instance.
+        /// </summary>
+        private ReteCore.Telemetry.INetworkActivitySink? _installedSink;
+        /// <summary>
+        /// In-memory ring buffer of recent activity events retained for snapshot history.
+        /// Null when live activity tracking is disabled.
+        /// </summary>
+        private ReteCore.Telemetry.RingBufferActivitySink? _history;
         /// <summary>
         /// The accessor for the root node of the Rete network. This property allows external code to access the root node, which serves as the entry point 
         /// for all facts asserted into the network.
@@ -440,6 +473,11 @@ namespace ReteEngine
             }
         }
 
+        /// <summary>
+        /// Creates a snapshot representing the current state of the network.
+        /// </summary>
+        /// <param name="options">Optional parameters to customize snapshot generation.</param>
+        /// <returns>A NetworkSnapshot reflecting the latest network state.</returns>
         private NetworkSnapshot BuildSnapshot(NetworkSnapshotOptions? options)
         {
             var graph = BuildNetworkGraph();

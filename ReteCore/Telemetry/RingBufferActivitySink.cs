@@ -4,25 +4,63 @@ namespace ReteCore.Telemetry
     /// A sink that keeps only the most recent events in a fixed-size ring, used as the history for snapshots.
     /// Enqueue is O(1) and allocation-free after construction.
     /// </summary>
+    /// <remarks>
+    /// Designed for lightweight snapshot history capture:
+    /// <list type="bullet">
+    /// <item><description><see cref="OnActivity"/> is O(1) and allocation-free after construction.</description></item>
+    /// <item><description><see cref="ToList"/> returns a stable copy ordered from oldest to newest.</description></item>
+    /// </list>
+    /// Thread-safety: writes and reads are synchronized with a private lock.
+    /// </remarks>
     public sealed class RingBufferActivitySink : INetworkActivitySink
     {
+        /// <summary>
+        /// Circular storage for retained events. Slots are null only before they are first filled.
+        /// </summary>
         private readonly NetworkActivityEvent?[] _ring;
+
+        /// <summary>
+        /// Synchronizes concurrent writers/readers over <see cref="_ring"/>, <see cref="_next"/>, and <see cref="_count"/>.
+        /// </summary>
         private readonly object _gate = new();
+
+        /// <summary>
+        /// Index of the next slot to write. Advances modulo <see cref="_ring"/> length.
+        /// </summary>
         private int _next;
+
+        /// <summary>
+        /// Number of valid events currently retained (never exceeds <see cref="_ring"/> length).
+        /// </summary>
         private int _count;
 
-        /// <summary>Creates a ring that keeps the last <paramref name="capacity"/> events.</summary>
-        /// <param name="capacity">Must be at least 1.</param>
+        /// <summary>
+        /// Creates a ring buffer sink with the specified retention capacity.
+        /// </summary>
+        /// <param name="capacity">
+        /// Maximum number of events to retain. Must be at least 1.
+        /// </param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// Thrown when <paramref name="capacity"/> is less than 1.
+        /// </exception>
         public RingBufferActivitySink(int capacity)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
             _ring = new NetworkActivityEvent?[capacity];
         }
 
-        /// <summary>Gets the ring capacity.</summary>
+        /// <summary>
+        /// Gets the maximum number of events this sink can retain.
+        /// </summary>
         public int Capacity => _ring.Length;
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Appends one activity event to the ring.
+        /// </summary>
+        /// <param name="activity">The event to retain.</param>
+        /// <remarks>
+        /// If the ring is full, this call overwrites the oldest retained event.
+        /// </remarks>
         public void OnActivity(NetworkActivityEvent activity)
         {
             lock (_gate)
@@ -33,7 +71,12 @@ namespace ReteCore.Telemetry
             }
         }
 
-        /// <summary>Returns the retained events, oldest first.</summary>
+        /// <summary>
+        /// Returns a snapshot copy of retained events ordered from oldest to newest.
+        /// </summary>
+        /// <returns>
+        /// A list containing up to <see cref="Capacity"/> events in chronological ring order.
+        /// </returns>
         public IReadOnlyList<NetworkActivityEvent> ToList()
         {
             lock (_gate)
