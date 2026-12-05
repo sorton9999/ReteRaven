@@ -11,7 +11,7 @@ This file summarizes notable features and improvements.
 - Added `ThrottlingSink`, `BatchingSink`, and `ComposedDetailsSink` decorator sinks for future live-session (LiveViz) rate limiting, batching, and payload-safe description.
 - Tagged activity events with a stable per-engine `EngineId` to support multiple concurrent live sessions sharing one sink.
 
-## v1.5.3 (Dec 04, 2026)
+## v1.5.3 (Dec 03, 2026)
 
 ### Visualization
 
@@ -88,7 +88,7 @@ This file summarizes notable features and improvements.
 - Added `RuleMetadata` and an incrementing rule index.
 - Added the `Fact` class in preparation for evolving the fact model.
 
-## Earlier development (Mar 29–Apr 15, 2026)
+## Earlier development (Mar 29â€“Apr 15, 2026)
 
 - Added the `Or` rule-builder operation and activation refraction to prevent repeated firing of the same match.
 - Added `Exists`, `Not`, and `AndNot` operations, including an indexed `Exists` implementation.
