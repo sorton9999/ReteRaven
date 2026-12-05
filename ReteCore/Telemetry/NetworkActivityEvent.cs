@@ -35,6 +35,7 @@ namespace ReteCore.Telemetry
     /// <param name="Timestamp">When the step was observed (UTC).</param>
     /// <param name="CausedBy">Correlation id of the fact whose assert/retract/refresh at the root triggered this step, or empty when it is the same as <paramref name="CorrelationId"/> or unknown.</param>
     /// <param name="Sequence">Process-wide
+    /// <param name="EngineId">Identifier of the <c>ReteEngine</c> instance that produced this event, or empty when published outside an engine operation (e.g. a test spy). Lets a shared sink demultiplex events from multiple concurrent engines.</param>
     public sealed record NetworkActivityEvent(
         NetworkActivityKind Kind,
         IReteNode? Node,
@@ -42,7 +43,8 @@ namespace ReteCore.Telemetry
         object? Payload,
         DateTimeOffset Timestamp,
         long Sequence = 0,
-        Guid CausedBy = default)
+        Guid CausedBy = default,
+        Guid EngineId = default)
     {
         /// <summary>Gets whether this event is a fact entering the network (asserted at the root).</summary>
         public bool IsEntry => Kind == NetworkActivityKind.Assert && Node is RootNode;

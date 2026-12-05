@@ -37,9 +37,15 @@ namespace ReteCore
         /// </summary>
         private object _fact;
         /// <summary>
-        /// Gets a collection of named facts associated with the current instance.
+        /// The backing store for <see cref="NamedFacts"/>, flattened across the token's parent chain.
         /// </summary>
-        public Dictionary<string, object> NamedFacts { get; } = new Dictionary<string, object>();
+        private readonly Dictionary<string, object> _namedFacts = new Dictionary<string, object>();
+
+        /// <summary>
+        /// Gets a read-only view of the named facts (aliases and their bound facts) associated with the
+        /// current instance, including those inherited from the token's parent chain.
+        /// </summary>
+        public IReadOnlyDictionary<string, object> NamedFacts => _namedFacts;
 
         /// <summary>
         /// Initializes a new instance of the Token class with the specified name and initial fact.
@@ -51,7 +57,7 @@ namespace ReteCore
             _name = name;
             Parent = null;
             _fact = initialFact;
-            NamedFacts[name] = initialFact;
+            _namedFacts[name] = initialFact;
         }
 
         /// <summary>
@@ -68,9 +74,9 @@ namespace ReteCore
             _name = nextName;
             foreach (var facts in parent.NamedFacts)
             {
-                NamedFacts[facts.Key] = facts.Value;
+                _namedFacts[facts.Key] = facts.Value;
             }
-            NamedFacts[nextName] = newFact;
+            _namedFacts[nextName] = newFact;
         }
 
         /// <summary>

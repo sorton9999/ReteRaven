@@ -12,6 +12,8 @@ namespace ReteCore.Telemetry
         private static long _sequence;
         [ThreadStatic]
         private static Guid _cause;
+        [ThreadStatic]
+        private static Guid _engineId;
 
         /// <summary>Restores the previous cause when disposed.</summary>
         public readonly struct CauseScope : IDisposable
@@ -30,6 +32,45 @@ namespace ReteCore.Telemetry
             {
                 if (_active) _cause = _previous;
             }
+        }
+
+        /// <summary>Restores the previous ambient engine id when disposed.</summary>
+        public readonly struct EngineScope : IDisposable
+        {
+            private readonly Guid _previous;
+            private readonly bool _active;
+
+            internal EngineScope(Guid previous, bool active)
+            {
+                _previous = previous;
+                _active = active;
+            }
+
+            /// <summary>Restores the previous ambient engine id.</summary>
+            public void Dispose()
+            {
+                if (_active) _engineId = _previous;
+            }
+        }
+
+        /// <summary>
+        /// Tags every event published on this thread with <paramref name="engineId"/> until the scope is disposed.
+        /// A <c>ReteEngine</c> wraps each public operation (Assert, Retract, Refresh, Update, FireAll, FireGroup) in
+        /// this scope so a shared sink can tell events from multiple concurrent engine instances apart. Does nothing
+        /// (and costs a single volatile read) when reporting is disabled. Scopes nest: the previous value, if any, is
+        /// restored when the inner scope is disposed, so re-entrant calls on the same engine's thread behave correctly.
+        /// </summary>
+        /// <param name="engineId">The engine instance identifier to tag published events with.</param>
+        public static EngineScope BeginEngine(Guid engineId)
+        {
+            if (!_enabled)
+            {
+                return default;
+            }
+
+            var previous = _engineId;
+            _engineId = engineId;
+            return new EngineScope(previous, true);
         }
 
         /// <summary>
@@ -112,7 +153,7 @@ namespace ReteCore.Telemetry
             }
 
             var causedBy = _cause == id ? Guid.Empty : _cause;
-            _sink.OnActivity(new NetworkActivityEvent(kind, node, id, payload, DateTimeOffset.UtcNow, Interlocked.Increment(ref _sequence), causedBy));
+            _sink.OnActivity(new NetworkActivityEvent(kind, node, id, payload, DateTimeOffset.UtcNow, Interlocked.Increment(ref _sequence), causedBy, _engineId));
         }
     }
 }
