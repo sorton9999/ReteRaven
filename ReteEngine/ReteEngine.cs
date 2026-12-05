@@ -232,6 +232,21 @@ namespace ReteEngine
         }
 
         /// <summary>
+        /// A stable identifier for this engine instance, used to tag every published
+        /// <see cref="ReteCore.Telemetry.NetworkActivityEvent"/> (see <see cref="ReteCore.Telemetry.NetworkActivityEvent.EngineId"/>)
+        /// so a sink shared by multiple concurrent engines (e.g. multiple live sessions behind one process-wide
+        /// ambient sink) can tell their events apart. Generated once per engine instance regardless of whether
+        /// live activity tracking is enabled.
+        /// </summary>
+        private readonly Guid _engineId = Guid.NewGuid();
+
+        /// <summary>
+        /// Gets the stable identifier for this engine instance. Matches <see cref="ReteCore.Telemetry.NetworkActivityEvent.EngineId"/>
+        /// on every event this engine publishes while live activity tracking is enabled.
+        /// </summary>
+        public Guid Id => _engineId;
+
+        /// <summary>
         /// Holds the process-wide sink instance installed by this engine when live activity
         /// tracking is enabled (typically a composite sink). Used to avoid uninstalling a sink
         /// that was replaced by another engine instance.
@@ -474,6 +489,21 @@ namespace ReteEngine
         }
 
         /// <summary>
+        /// Call at the start of every public engine operation (Assert, Retract, Refresh, Update, FireAll, FireGroup,
+        /// and the auto-refresh property-changed handler) — not a one-time setup step, but re-entered on every call.
+        /// Tags events this operation publishes with this engine's <see cref="Id"/> (restored when the returned scope
+        /// is disposed, so re-entrant calls on the same thread nest correctly) and serves any pending cross-thread
+        /// snapshot request on this thread.
+        /// </summary>
+        /// <returns>A scope that must be disposed (typically via <c>using</c>) at the end of the operation.</returns>
+        private ReteCore.Telemetry.NetworkActivity.EngineScope EnterEngineOperation()
+        {
+            var scope = ReteCore.Telemetry.NetworkActivity.BeginEngine(_engineId);
+            SnapshotCheckpoint();
+            return scope;
+        }
+
+        /// <summary>
         /// Creates a snapshot representing the current state of the network.
         /// </summary>
         /// <param name="options">Optional parameters to customize snapshot generation.</param>
@@ -600,7 +630,7 @@ namespace ReteEngine
         /// <returns>The current instance of the ReteEngine.</returns>
         public ReteEngine Assert(params object[] facts)
         {
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             foreach (var fact in facts)
             {
                 Assert(fact);
@@ -624,7 +654,7 @@ namespace ReteEngine
                     {
                         if (sender != null)
                         {
-                            SnapshotCheckpoint();
+                            using var _ = EnterEngineOperation();
                             _agenda.AdvanceFactRevision(sender);
                             _root.Refresh(sender, args.PropertyName ?? string.Empty);
                         }
@@ -646,7 +676,7 @@ namespace ReteEngine
         public void Refresh(object fact, string propertyName = null)
         {
             if (fact == null) { return; }
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             _root.Refresh(fact, propertyName);
         }
 
@@ -657,7 +687,7 @@ namespace ReteEngine
         /// <returns>The current instance of the ReteEngine.</returns>
         public ReteEngine Retract(params object[] facts)
         {
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             foreach (var fact in facts)
             {
                 Retract(fact);
@@ -712,7 +742,7 @@ namespace ReteEngine
         /// <returns>The current instance of the ReteEngine.</returns>
         public ReteEngine FireAll()
         {
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             EnsureRulesCanFire();
             ReplayWorkingMemoryIfNeeded();
             _agenda.FireAll();
@@ -733,7 +763,7 @@ namespace ReteEngine
         /// </summary>
         public ReteEngine FireGroup(string groupName)
         {
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             EnsureRulesCanFire();
             ReplayWorkingMemoryIfNeeded();
             _agenda.FireGroup(groupName);
@@ -773,7 +803,7 @@ namespace ReteEngine
         {
             if (facts == null) return this;
 
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             foreach (var fact in facts)
             {
                 UpdateFact(fact, null);
@@ -791,7 +821,7 @@ namespace ReteEngine
         /// <returns>The current engine.</returns>
         public ReteEngine Update(object fact, string? propertyName)
         {
-            SnapshotCheckpoint();
+            using var _ = EnterEngineOperation();
             UpdateFact(fact, propertyName);
             return this;
         }
