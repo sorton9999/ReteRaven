@@ -25,10 +25,17 @@ public sealed class AirportCommandHandler
         _engine = new ReteEngine.ReteEngine(new ReteEngine.ReteEngineOptions
         {
             EnableConditionTraceLogging = enableTraceLogging,
-            EnableLiveActivityTracking = enableLiveActivity
+            EnableLiveActivityTracking = enableLiveActivity,
+            EnableSnapshots = enableLiveActivity
         });
         MasterAirportRules.RegisterAllRules(_engine, EmitLog);
         SeedStaticInfrastructure();
+    }
+
+    /// <summary>Captures a frozen copy of the network between commands (the handler lock keeps the engine idle).</summary>
+    public ReteCore.Visualization.NetworkSnapshot CaptureSnapshot()
+    {
+        lock (_syncLock) return _engine.CaptureSnapshot();
     }
 
     private void SeedStaticInfrastructure()

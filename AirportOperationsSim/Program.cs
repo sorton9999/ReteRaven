@@ -144,6 +144,26 @@ internal static class Program
                     handler.Execute(new FlightStatusChangedCommand(DateTimeOffset.Now, preemptFlight, "Landed"));
                     break;
 
+                case ConsoleKey.P:
+                    // Take a snapshot of the network and save it as JSON
+                    try
+                    {
+                        var snapshot = handler.CaptureSnapshot();
+                        string stamp = DateTime.Now.ToString("HHmmss");
+                        string file = $"snapshot-{stamp}.json";
+                        string htmlFile = $"snapshot-{stamp}.html";
+                        ReteCore.Visualization.NetworkSnapshotJson.Save(snapshot, file);
+                        File.WriteAllText(htmlFile, new ReteCore.Visualization.HtmlGraphExporter().Export(snapshot));
+                        _recentLogs.Enqueue($"[SNAPSHOT] {snapshot.Graph.Nodes.Count} nodes, {snapshot.Events.Count} events -> {file}, {htmlFile}");
+                    }
+                    catch (Exception ex)
+                    {
+                        _recentLogs.Enqueue($"[SNAPSHOT] failed: {ex.Message}");
+                    }
+                    while (_recentLogs.Count > MaxLogLines) _recentLogs.TryDequeue(out _);
+                    RenderDashboard(handler);
+                    break;
+
                 case ConsoleKey.S:
                     // Single-step one random event manually
                     generator.GenerateAndDispatchNextEvent();
@@ -231,7 +251,7 @@ internal static class Program
             // 5. PUSHBUTTON CONTROLS
             WriteLinePadded(subDivider, width);
             WriteLinePadded(" [1] Storm Term A  [2] Clear Term A  [3] Surge +3 Flights  [4] Toggle Gate A1 [5] Toggle Crew A", width);
-            WriteLinePadded(" [6] +45m Delay    [7] Pre-Empt Gate [S] Step 1 Event      [Space] Pause/Run  [Q] Quit", width);
+            WriteLinePadded(" [6] +45m Delay    [7] Pre-Empt Gate [S] Step 1 Event [P] Snapshot [Space] Pause/Run  [Q] Quit", width);
             WriteLinePadded(divider, width);
 
             // 6. LIVE RETE & COMMAND LOG STREAM

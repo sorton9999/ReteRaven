@@ -44,6 +44,17 @@ namespace ReteEngine
         public ReteCore.Telemetry.INetworkActivitySink? LiveActivitySink { get; init; }
 
         /// <summary>
+        /// Gets or sets how many recent events are retained for snapshots when live activity tracking is on. Default 1,000.
+        /// </summary>
+        public int SnapshotHistoryCapacity { get; init; } = 1000;
+
+        /// <summary>
+        /// Gets or sets whether <c>CaptureSnapshot</c> and <c>RequestSnapshotAsync</c> are available. Disabled by default.
+        /// Nothing is locked in either case; a request is served by the engine thread at its next operation.
+        /// </summary>
+        public bool EnableSnapshots { get; init; } = false;
+
+        /// <summary>
         /// Gets or sets whether the engine subscribes to INotifyPropertyChanged facts
         /// and refreshes the network automatically when those facts change.
         /// When disabled, callers must explicitly call Update or Refresh after a change.

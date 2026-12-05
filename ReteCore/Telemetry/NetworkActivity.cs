@@ -10,6 +10,44 @@ namespace ReteCore.Telemetry
         private static volatile INetworkActivitySink _sink = NullActivitySink.Instance;
         private static volatile bool _enabled;
         private static long _sequence;
+        [ThreadStatic]
+        private static Guid _cause;
+
+        /// <summary>Restores the previous cause when disposed.</summary>
+        public readonly struct CauseScope : IDisposable
+        {
+            private readonly Guid _previous;
+            private readonly bool _active;
+
+            internal CauseScope(Guid previous, bool active)
+            {
+                _previous = previous;
+                _active = active;
+            }
+
+            /// <summary>Restores the previous cause.</summary>
+            public void Dispose()
+            {
+                if (_active) _cause = _previous;
+            }
+        }
+
+        /// <summary>
+        /// Marks <paramref name="fact"/> as the cause of every event published on this thread until the scope is disposed.
+        /// Does nothing when reporting is disabled.
+        /// </summary>
+        /// <param name="fact">The fact being propagated from the root.</param>
+        public static CauseScope BeginCause(object fact)
+        {
+            if (!_enabled || fact == null)
+            {
+                return default;
+            }
+
+            var previous = _cause;
+            _cause = CorrelationTracker.GetOrAssign(fact);
+            return new CauseScope(previous, true);
+        }
 
         /// <summary>
         /// Gets whether a sink is installed. Nodes check this before building any event so the
@@ -73,7 +111,8 @@ namespace ReteCore.Telemetry
                 id = CorrelationTracker.GetOrAssign(payload);
             }
 
-            _sink.OnActivity(new NetworkActivityEvent(kind, node, id, payload, DateTimeOffset.UtcNow, Interlocked.Increment(ref _sequence)));
+            var causedBy = _cause == id ? Guid.Empty : _cause;
+            _sink.OnActivity(new NetworkActivityEvent(kind, node, id, payload, DateTimeOffset.UtcNow, Interlocked.Increment(ref _sequence), causedBy));
         }
     }
 }

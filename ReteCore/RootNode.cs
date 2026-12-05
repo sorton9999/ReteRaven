@@ -1,4 +1,4 @@
-﻿//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
 // <copyright file="RootNode.cs">
 //     Copyright (c) Steven Orton. All rights reserved.
 //     Licensed under the GNU Lesser General Public License v2.1.
@@ -31,16 +31,19 @@ namespace ReteCore
         public void Assert(object fact)
         {
             if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Assert, this, fact);
+            using var cause = NetworkActivity.BeginCause(fact);
             _children.ForEach(c => c.Assert(fact));
         }
         public void Retract(object fact)
         {
             if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, fact);
+            using var cause = NetworkActivity.BeginCause(fact);
             _children.ForEach(c => c.Retract(fact));
         }
         public void Refresh(object fact, string propertyName)
         {
             if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Refresh, this, fact);
+            using var cause = NetworkActivity.BeginCause(fact);
             foreach (var child in _children)
             {
                 child.Refresh(fact, propertyName);

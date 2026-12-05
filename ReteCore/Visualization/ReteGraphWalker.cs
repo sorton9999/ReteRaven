@@ -22,6 +22,29 @@ namespace ReteCore.Visualization
     public static class ReteGraphWalker
     {
         /// <summary>
+        /// Builds a map from each physical node to the same id that <see cref="Build"/> assigns it
+        /// (n0, n1, ... in depth-first order), so the node on a network activity event can be resolved to a graph node id.
+        /// The ids stay valid until the network structure changes.
+        /// </summary>
+        /// <param name="root">The root of the network.</param>
+        /// <returns>A reference-keyed map of node to id.</returns>
+        public static Dictionary<IReteNode, string> BuildNodeIdMap(RootNode root)
+        {
+            var ids = new Dictionary<IReteNode, string>(ReferenceEqualityComparer.Instance);
+            int counter = 0;
+
+            void Walk(IReteNode node)
+            {
+                if (ids.ContainsKey(node)) return;
+                ids[node] = $"n{counter++}";
+                foreach (var successor in node.Successors) Walk(successor);
+            }
+
+            Walk(root);
+            return ids;
+        }
+
+        /// <summary>
         /// Builds a graph model describing the structure of the Rete network reachable from the given root node.
         /// </summary>
         /// <param name="root">The root node of the Rete network to walk.</param>

@@ -33,19 +33,24 @@ namespace ReteCore.Telemetry
     /// <param name="CorrelationId">Identifier tying together every step caused by one originating fact.</param>
     /// <param name="Payload">The fact or token involved.</param>
     /// <param name="Timestamp">When the step was observed (UTC).</param>
-    /// <param name="Sequence">Process-wide increasing number assigned when the event is published (0 for events not created by a node).</param>
+    /// <param name="CausedBy">Correlation id of the fact whose assert/retract/refresh at the root triggered this step, or empty when it is the same as <paramref name="CorrelationId"/> or unknown.</param>
+    /// <param name="Sequence">Process-wide
     public sealed record NetworkActivityEvent(
         NetworkActivityKind Kind,
         IReteNode? Node,
         Guid CorrelationId,
         object? Payload,
         DateTimeOffset Timestamp,
-        long Sequence = 0)
+        long Sequence = 0,
+        Guid CausedBy = default)
     {
         /// <summary>Gets whether this event is a fact entering the network (asserted at the root).</summary>
         public bool IsEntry => Kind == NetworkActivityKind.Assert && Node is RootNode;
 
-        /// <summary>Gets whether this event is a fact or token leaving the network (retracted at the root or at a terminal).</summary>
-        public bool IsExit => Kind == NetworkActivityKind.Retract && (Node is RootNode || Node is TerminalNode);
+        /// <summary>Gets whether this event is a fact leaving the network (retracted at the root).</summary>
+        public bool IsExit => Kind == NetworkActivityKind.Retract && Node is RootNode;
+
+        /// <summary>Gets whether a rule match (token) was withdrawn at a terminal. The fact may still be in the network.</summary>
+        public bool IsMatchWithdrawn => Kind == NetworkActivityKind.Retract && Node is TerminalNode;
     }
 }
