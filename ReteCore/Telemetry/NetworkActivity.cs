@@ -9,6 +9,7 @@ namespace ReteCore.Telemetry
     {
         private static volatile INetworkActivitySink _sink = NullActivitySink.Instance;
         private static volatile bool _enabled;
+        private static long _sequence;
 
         /// <summary>
         /// Gets whether a sink is installed. Nodes check this before building any event so the
@@ -72,7 +73,7 @@ namespace ReteCore.Telemetry
                 id = CorrelationTracker.GetOrAssign(payload);
             }
 
-            _sink.OnActivity(new NetworkActivityEvent(kind, node, id, payload, DateTimeOffset.UtcNow));
+            _sink.OnActivity(new NetworkActivityEvent(kind, node, id, payload, DateTimeOffset.UtcNow, Interlocked.Increment(ref _sequence)));
         }
     }
 }

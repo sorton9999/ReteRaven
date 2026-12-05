@@ -21,8 +21,18 @@ internal static class Program
         Console.CursorVisible = false;
         Console.Clear();
 
-        var handler = new AirportCommandHandler(enableTraceLogging: false);
+        var handler = new AirportCommandHandler(enableTraceLogging: false, enableLiveActivity: true);
         using var generator = new AirportEventGenerator(handler);
+
+        // Rudimentary live-activity consumer: stream node activity to a file.
+        using var activityLog = new StreamWriter("activity.log", append: false) { AutoFlush = true };
+        var activityTask = Task.Run(async () =>
+        {
+            await foreach (var e in handler.Activity!.ReadAllAsync())
+            {
+                activityLog.WriteLine($"{e.Timestamp:HH:mm:ss.fff} {e.Kind,-9} {e.Node?.GetType().Name,-22} {e.CorrelationId.ToString("N")[..8]} {e.Payload}");
+            }
+        });
 
         // Subscribe to rule and command logs from the handler
         handler.LogEmitted += message =>

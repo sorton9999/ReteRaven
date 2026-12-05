@@ -31,6 +31,19 @@ namespace ReteEngine
         public bool EnableBetaNodeStatisticsTracking { get; init; } = false;
 
         /// <summary>
+        /// Gets or sets whether the engine reports network activity (fact travel through nodes) to a sink.
+        /// Disabled by default. The sink is process-wide, so the most recently created engine
+        /// with this enabled owns it.
+        /// </summary>
+        public bool EnableLiveActivityTracking { get; init; } = false;
+
+        /// <summary>
+        /// Gets or sets the sink used when <see cref="EnableLiveActivityTracking"/> is true.
+        /// When null, a <see cref="ReteCore.Telemetry.QueuedActivitySink"/> with default limits is created.
+        /// </summary>
+        public ReteCore.Telemetry.INetworkActivitySink? LiveActivitySink { get; init; }
+
+        /// <summary>
         /// Gets or sets whether the engine subscribes to INotifyPropertyChanged facts
         /// and refreshes the network automatically when those facts change.
         /// When disabled, callers must explicitly call Update or Refresh after a change.

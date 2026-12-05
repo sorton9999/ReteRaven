@@ -1,4 +1,4 @@
-﻿using ReteCore;
+using ReteCore;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -19,6 +19,8 @@ public class Terminal : Fact
         get => _maxCapacity;
         set => SetField(ref _maxCapacity, value, nameof(MaxCapacity));
     }
+
+    public override string ToString() => $"[ID:{Id}, Val:{TerminalName} Max={MaxCapacity}]";
 
     public override IFact Snapshot() => new Terminal
     {
@@ -57,6 +59,8 @@ public class Gate : Fact
         get => _isOperational;
         set => SetField(ref _isOperational, value, nameof(IsOperational));
     }
+
+    public override string ToString() => $"[ID:{Id}, Val:{GateId}@{TerminalName} Occupied={IsOccupied} Operational={IsOperational}]";
 
     public override IFact Snapshot() => new Gate
     {
@@ -119,6 +123,8 @@ public class Flight : Fact
         set => SetField(ref _wasPreempted, value, nameof(WasPreempted));
     }
 
+    public override string ToString() => $"[ID:{Id}, Val:{FlightNumber} Status={Status} Gate={AssignedGateId} Delay={DelayMinutes}m Pax={PassengerCount} Preempted={WasPreempted}]";
+
     public override IFact Snapshot() => new Flight
     {
         Id = Id,
@@ -155,6 +161,8 @@ public class GroundCrew : Fact
         set => SetField(ref _isAvailable, value, nameof(IsAvailable));
     }
 
+    public override string ToString() => $"[ID:{Id}, Val:{CrewId}@{AssignedTerminal} Available={IsAvailable}]";
+
     public override IFact Snapshot() => new GroundCrew
     {
         Id = Id,
@@ -180,6 +188,8 @@ public class WeatherCondition : Fact
         set => SetField(ref _severity, value, nameof(Severity));
     }
 
+    public override string ToString() => $"[ID:{Id}, Val:{TerminalName} Severity={Severity}]";
+
     public override IFact Snapshot() => new WeatherCondition
     {
         Id = Id,
@@ -204,6 +214,8 @@ public class TerminalHoldDirective : Fact
         };
     }
 
+    public override string ToString() => $"[ID:{Id}, Val:{TerminalName} Reason={Reason}]";
+
     public override IFact Snapshot() => new TerminalHoldDirective
     {
         Id = Id,
@@ -227,6 +239,8 @@ public class AirportStatusAlert : Fact
             AlertLevel = alertLevel
         };
     }
+
+    public override string ToString() => $"[ID:{Id}, Val:{TerminalName} Level={AlertLevel}]";
 
     public override IFact Snapshot() => new AirportStatusAlert
     {

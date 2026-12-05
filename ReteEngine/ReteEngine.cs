@@ -1,4 +1,4 @@
-﻿//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
 // <copyright file="ReteEngine.cs">
 //     Copyright (c) Steven Orton. All rights reserved.
 //     Licensed under the GNU Lesser General Public License v2.1.
@@ -311,6 +311,11 @@ namespace ReteEngine
             _enableBetaNodeSharing = options.EnableBetaNodeSharing;
             EnableConditionTraceLogging = options.EnableConditionTraceLogging;
             _betaNodeRegistry.EnableStatisticsTracking = options.EnableBetaNodeStatisticsTracking;
+            if (options.EnableLiveActivityTracking)
+            {
+                LiveActivitySink = options.LiveActivitySink ?? new ReteCore.Telemetry.QueuedActivitySink();
+                ReteCore.Telemetry.NetworkActivity.Sink = LiveActivitySink;
+            }
             _autoRefreshOnPropertyChanged = options.AutoRefreshOnPropertyChanged;
             _rollbackBoundaryMode = options.RollbackBoundaryMode;
             _rollbackConflictPolicy = options.RollbackConflictPolicy;
@@ -331,6 +336,24 @@ namespace ReteEngine
                 }
             };
         }
+
+        /// Gets the live activity sink installed by this engine, or null when live activity tracking is disabled.
+        /// </summary>
+        public ReteCore.Telemetry.INetworkActivitySink? LiveActivitySink { get; private set; }
+
+        /// <summary>
+        /// Stops live activity reporting if this engine's sink is the active one.
+        /// </summary>
+        public void DisableLiveActivityTracking()
+        {
+            if (LiveActivitySink != null && ReferenceEquals(ReteCore.Telemetry.NetworkActivity.Sink, LiveActivitySink))
+            {
+                ReteCore.Telemetry.NetworkActivity.Sink = ReteCore.Telemetry.NullActivitySink.Instance;
+            }
+            LiveActivitySink = null;
+        }
+
+        /// <summary>
 
         /// <summary>
         /// Gets the beta node registry. Returns null if sharing is disabled.

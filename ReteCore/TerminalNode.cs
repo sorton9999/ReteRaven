@@ -178,6 +178,7 @@ namespace ReteCore
         {
             if (fact is Token token)
             {
+                if (NetworkActivity.Enabled) NetworkActivity.Publish(NetworkActivityKind.Retract, this, token);
                 if (_agenda.RemoveByRuleAndMatch(_ruleName, token, _ruleMetadata.AgendaGroupName) > 0 && _agenda.EnableConsoleTraceLogging)
                 {
                     Console.WriteLine($"[RETRACT] Pending activation for rule '{_ruleName}' cancelled.");

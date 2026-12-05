@@ -18,9 +18,15 @@ public sealed class AirportCommandHandler
     public event Action<string>? LogEmitted;
     public event Action? StateUpdated;
 
-    public AirportCommandHandler(bool enableTraceLogging = false)
+    public ReteCore.Telemetry.QueuedActivitySink? Activity => _engine.LiveActivitySink as ReteCore.Telemetry.QueuedActivitySink;
+
+    public AirportCommandHandler(bool enableTraceLogging = false, bool enableLiveActivity = false)
     {
-        _engine = new ReteEngine.ReteEngine(enableConditionTraceLogging: enableTraceLogging);
+        _engine = new ReteEngine.ReteEngine(new ReteEngine.ReteEngineOptions
+        {
+            EnableConditionTraceLogging = enableTraceLogging,
+            EnableLiveActivityTracking = enableLiveActivity
+        });
         MasterAirportRules.RegisterAllRules(_engine, EmitLog);
         SeedStaticInfrastructure();
     }
