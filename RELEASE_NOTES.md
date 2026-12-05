@@ -2,6 +2,27 @@
 
 This file summarizes notable features and improvements.
 
+## v1.5.4 (Dec 05, 2026)
+
+### Live network telemetry and snapshots
+
+- Added opt-in live network activity tracking (`NetworkActivityEvent`/`NetworkActivityKind`) with correlation and cause tracking across asserts, retracts, refreshes, joins, and rule firings.
+- Added a cooperative, non-locking snapshot API (`CaptureSnapshot`/`RequestSnapshotAsync`) for freezing and exporting network state (DOT, Mermaid, HTML, JSON) on demand.
+- Added `ThrottlingSink`, `BatchingSink`, and `ComposedDetailsSink` decorator sinks for future live-session (LiveViz) rate limiting, batching, and payload-safe description.
+- Tagged activity events with a stable per-engine `EngineId` to support multiple concurrent live sessions sharing one sink.
+
+## v1.5.3 (Dec 04, 2026)
+
+### Visualization
+
+- Added a visualization framework for generating DOT, Mermaid, and HTML visualizations of the Rete network.
+
+## v1.5.2 (Nov 22, 2026)
+
+### Test coverage and ReteCore/ReteEngine improvements
+
+- Addition of a more real-world test. Additions/changes to ReteCore and ReteEngine (esp. with TMS)
+
 ## v1.5.1 (Nov 7, 2026)
 
 ### Rollback mechanism
