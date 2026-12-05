@@ -27,7 +27,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="asciiraven.png"/></td>
   <td id="projectalign">
-   <div id="projectname">ReteRaven<span id="projectnumber">&#160;1.5.2</span>
+   <div id="projectname">ReteRaven<span id="projectnumber">&#160;1.5.4</span>
    </div>
    <div id="projectbrief">A Rete-based rules engine and builder</div>
   </td>
@@ -110,14 +110,20 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a82b64ee3a9878ec211bd651efaa4e603" id="r_a82b64ee3a9878ec211bd651efaa4e603"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#a82b64ee3a9878ec211bd651efaa4e603">DefineAgendaGroup</a> (String groupName)</td></tr>
+<tr class="memitem:a82b64ee3a9878ec211bd651efaa4e603" id="r_a82b64ee3a9878ec211bd651efaa4e603"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#a82b64ee3a9878ec211bd651efaa4e603">DefineAgendaGroup</a> (String groupName)</td></tr>
 <tr class="memdesc:a82b64ee3a9878ec211bd651efaa4e603"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers an agenda group for later use by rules and firing operations. <span class="tt">MAIN</span> is registered by default.  <br /></td></tr>
 <tr class="memitem:ae1d460287885e30b29b9e04ab60d1fa2" id="r_ae1d460287885e30b29b9e04ab60d1fa2"><td class="memItemLeft">IDisposable&#160;</td><td class="memItemRight"><a class="el" href="#ae1d460287885e30b29b9e04ab60d1fa2">RegisterWaitForHook</a> (String groupName, Func&lt; bool &gt; canResume)</td></tr>
 <tr class="memdesc:ae1d460287885e30b29b9e04ab60d1fa2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers a readiness hook for a defined agenda group. Returning false pauses that group's firing until the hook allows it to resume.  <br /></td></tr>
-<tr class="memitem:ab5c16fff242284a2bbb56342841c0624" id="r_ab5c16fff242284a2bbb56342841c0624"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> (bool enableBetaNodeSharing=true, bool enableConditionTraceLogging=false)</td></tr>
-<tr class="memdesc:ab5c16fff242284a2bbb56342841c0624"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a new instance of the <a class="el" href="class_rete_engine_1_1_rete_engine.html" title="The ReteEngine class represents the core of a Rete-based rule engine, responsible for managing the Re...">ReteEngine</a> with optional beta-node sharing.  <br /></td></tr>
+<tr class="memitem:abf0849d184460145a8c7f6d0b0ced0d7" id="r_abf0849d184460145a8c7f6d0b0ced0d7"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> (bool enableBetaNodeSharing=true, bool enableConditionTraceLogging=false, bool enableBetaNodeStatisticsTracking=false)</td></tr>
+<tr class="memdesc:abf0849d184460145a8c7f6d0b0ced0d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a new instance of the <a class="el" href="class_rete_engine_1_1_rete_engine.html" title="The ReteEngine class represents the core of a Rete-based rule engine, responsible for managing the Re...">ReteEngine</a> with optional beta-node sharing.  <br /></td></tr>
 <tr class="memitem:a77485793bf0a4e76f6dfe728ce3e663a" id="r_a77485793bf0a4e76f6dfe728ce3e663a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a77485793bf0a4e76f6dfe728ce3e663a">ReteEngine</a> (<a class="el" href="class_rete_engine_1_1_rete_engine_options.html">ReteEngineOptions</a> options)</td></tr>
 <tr class="memdesc:a77485793bf0a4e76f6dfe728ce3e663a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initializes a new instance of the <a class="el" href="class_rete_engine_1_1_rete_engine.html" title="The ReteEngine class represents the core of a Rete-based rule engine, responsible for managing the Re...">ReteEngine</a> with the specified options.  <br /></td></tr>
+<tr class="memitem:afbc3adf6ace3f426a1e72d54a52b84a6" id="r_afbc3adf6ace3f426a1e72d54a52b84a6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afbc3adf6ace3f426a1e72d54a52b84a6">DisableLiveActivityTracking</a> ()</td></tr>
+<tr class="memdesc:afbc3adf6ace3f426a1e72d54a52b84a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stops live activity reporting if this engine's sink is the active one.  <br /></td></tr>
+<tr class="memitem:af946d6e45960d9b3862571e0b0f6fb8d" id="r_af946d6e45960d9b3862571e0b0f6fb8d"><td class="memItemLeft"><a class="el" href="namespace_rete_core_1_1_visualization.html#a694a740c09fcb942fde45b676b35f529">NetworkSnapshot</a>&#160;</td><td class="memItemRight"><a class="el" href="#af946d6e45960d9b3862571e0b0f6fb8d">CaptureSnapshot</a> (<a class="el" href="class_rete_core_1_1_visualization_1_1_network_snapshot_options.html">NetworkSnapshotOptions</a>? options=null)</td></tr>
+<tr class="memdesc:af946d6e45960d9b3862571e0b0f6fb8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Captures a frozen copy of the network now, on the calling thread, without any locking. Call it from the thread that drives the engine, between operations (or from a rule action to capture mid-fire state). From any other thread use <a class="el" href="#a316a2fc61be2de054d21f7172ac4f246" title="Requests a snapshot from any thread. The engine takes it on its own thread at the start of its next o...">RequestSnapshotAsync</a>. Requires <a class="el" href="class_rete_engine_1_1_rete_engine_options.html#a143c99534d0f968a2dd109ef4ca12a21" title="Gets or sets whether CaptureSnapshot and RequestSnapshotAsync are available. Disabled by default....">ReteEngineOptions.EnableSnapshots</a>.  <br /></td></tr>
+<tr class="memitem:a316a2fc61be2de054d21f7172ac4f246" id="r_a316a2fc61be2de054d21f7172ac4f246"><td class="memItemLeft">Task&lt; <a class="el" href="namespace_rete_core_1_1_visualization.html#a694a740c09fcb942fde45b676b35f529">NetworkSnapshot</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a316a2fc61be2de054d21f7172ac4f246">RequestSnapshotAsync</a> (<a class="el" href="class_rete_core_1_1_visualization_1_1_network_snapshot_options.html">NetworkSnapshotOptions</a>? options=null)</td></tr>
+<tr class="memdesc:a316a2fc61be2de054d21f7172ac4f246"><td class="mdescLeft">&#160;</td><td class="mdescRight">Requests a snapshot from any thread. The engine takes it on its own thread at the start of its next operation (Assert, Retract, Update, Refresh, FireAll, FireGroup or a property change), so the only pause is the copy itself and nothing is locked at any other time. The task completes once the engine next runs an operation; an idle engine does not complete it until then. A request made while another is pending shares that request (and its options).  <br /></td></tr>
 <tr class="memitem:aae40d15e26860f290a3bc91424611638" id="r_aae40d15e26860f290a3bc91424611638"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#aae40d15e26860f290a3bc91424611638">GetBetaNodeRegistryStatistics</a> ()</td></tr>
 <tr class="memdesc:aae40d15e26860f290a3bc91424611638"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets diagnostic statistics about beta-node cache performance.  <br /></td></tr>
 <tr class="memitem:a785cbb4e454395ea107e011e71dc23e6" id="r_a785cbb4e454395ea107e011e71dc23e6"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a785cbb4e454395ea107e011e71dc23e6">GetAgendaGroupStatistics</a> ()</td></tr>
@@ -132,23 +138,23 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad9fbfeeb72021b42a55fa0cb0f4bf86b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a terminal node to the Rete network. Terminal nodes represent the conditions of rules and are responsible for creating activations when their conditions are met. When a terminal node is added, it is stored in the list of terminal nodes for management purposes.  <br /></td></tr>
 <tr class="memitem:add77c3509ad4a61ed95e9bd332e911d3" id="r_add77c3509ad4a61ed95e9bd332e911d3"><td class="memItemLeft">IReadOnlyDictionary&lt; object, int &gt;&#160;</td><td class="memItemRight"><a class="el" href="#add77c3509ad4a61ed95e9bd332e911d3">GetGroupByCounts</a> (string keyName)</td></tr>
 <tr class="memdesc:add77c3509ad4a61ed95e9bd332e911d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Traverses the Rete network from the root node to locate an active <a class="el" href="interface_rete_core_1_1_i_group_by_metrics.html" title="Exposes non-generic bucket inspection metrics for a GroupByNode&lt;TRightFact, TKey&gt;,...">IGroupByMetrics</a> node matching <em>keyName</em>  and returns its live bucket item counts.  <br /></td></tr>
-<tr class="memitem:aead9887e398fbe7688948aafe4ab6f9a" id="r_aead9887e398fbe7688948aafe4ab6f9a"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#aead9887e398fbe7688948aafe4ab6f9a">Assert</a> (params object[] facts)</td></tr>
+<tr class="memitem:aead9887e398fbe7688948aafe4ab6f9a" id="r_aead9887e398fbe7688948aafe4ab6f9a"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#aead9887e398fbe7688948aafe4ab6f9a">Assert</a> (params object[] facts)</td></tr>
 <tr class="memdesc:aead9887e398fbe7688948aafe4ab6f9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The public fact insertion method that introduces facts as a batch Assert. The private working Assert method is called for each fact in the array.  <br /></td></tr>
 <tr class="memitem:a18758b98c310f4445f0faeef7beb449e" id="r_a18758b98c310f4445f0faeef7beb449e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a18758b98c310f4445f0faeef7beb449e">Refresh</a> (object fact, string propertyName=null)</td></tr>
 <tr class="memdesc:a18758b98c310f4445f0faeef7beb449e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refreshes a fact in the Rete network, which may trigger re-evaluation of the fact and its propagation to successor nodes if necessary. This method is typically called when a property of a fact changes, and it allows the Rete network to update its state based on the new information. The Refresh method is crucial for ensuring that the Rete network remains accurate and responsive to changes in facts over time.  <br /></td></tr>
-<tr class="memitem:a4030fe3317a95ff23f4b45059a8419e4" id="r_a4030fe3317a95ff23f4b45059a8419e4"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4030fe3317a95ff23f4b45059a8419e4">Retract</a> (params object[] facts)</td></tr>
+<tr class="memitem:a4030fe3317a95ff23f4b45059a8419e4" id="r_a4030fe3317a95ff23f4b45059a8419e4"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4030fe3317a95ff23f4b45059a8419e4">Retract</a> (params object[] facts)</td></tr>
 <tr class="memdesc:a4030fe3317a95ff23f4b45059a8419e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The public fact retraction method that removes facts as a batch Retract. The private working Retract method is called for each fact in the array.  <br /></td></tr>
 <tr class="memitem:aafd6b6a771c0322f90f26adb42c4f73c" id="r_aafd6b6a771c0322f90f26adb42c4f73c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aafd6b6a771c0322f90f26adb42c4f73c">Dispose</a> ()</td></tr>
 <tr class="memdesc:aafd6b6a771c0322f90f26adb42c4f73c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Detaches all retained property-change handlers; repeated disposal is harmless.  <br /></td></tr>
-<tr class="memitem:aa629ff925f0d4e68241ff96751c96e44" id="r_aa629ff925f0d4e68241ff96751c96e44"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa629ff925f0d4e68241ff96751c96e44">FireAll</a> ()</td></tr>
+<tr class="memitem:aa629ff925f0d4e68241ff96751c96e44" id="r_aa629ff925f0d4e68241ff96751c96e44"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa629ff925f0d4e68241ff96751c96e44">FireAll</a> ()</td></tr>
 <tr class="memdesc:aa629ff925f0d4e68241ff96751c96e44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fires all pending activations in the agenda. This method processes the list of activations that have been triggered but not yet executed. The method continues to fire activations until the agenda is empty, ensuring that all rules that have been triggered are executed. This is a crucial part of the inference process in a the rule engine, allowing it to respond to changes in facts and execute the appropriate rules based on the current state of the network. Additionally, before firing activations from the agenda, this method processes any pre-loaded facts in the working memory to ensure that all facts are properly asserted and can trigger any relevant rules before activations are fired.  <br /></td></tr>
-<tr class="memitem:a3484ead0362106516fa800464f07c033" id="r_a3484ead0362106516fa800464f07c033"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3484ead0362106516fa800464f07c033">FocusAgendaGroup</a> (string groupName)</td></tr>
+<tr class="memitem:a3484ead0362106516fa800464f07c033" id="r_a3484ead0362106516fa800464f07c033"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3484ead0362106516fa800464f07c033">FocusAgendaGroup</a> (string groupName)</td></tr>
 <tr class="memdesc:a3484ead0362106516fa800464f07c033"><td class="mdescLeft">&#160;</td><td class="mdescRight">Places an agenda group on top of the focus stack so it fires before previously focused groups.  <br /></td></tr>
-<tr class="memitem:afc403bc4fa326104b3dcdf34bffb91ee" id="r_afc403bc4fa326104b3dcdf34bffb91ee"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#afc403bc4fa326104b3dcdf34bffb91ee">FireGroup</a> (string groupName)</td></tr>
+<tr class="memitem:afc403bc4fa326104b3dcdf34bffb91ee" id="r_afc403bc4fa326104b3dcdf34bffb91ee"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#afc403bc4fa326104b3dcdf34bffb91ee">FireGroup</a> (string groupName)</td></tr>
 <tr class="memdesc:afc403bc4fa326104b3dcdf34bffb91ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fires pending activations from only the specified agenda group, leaving other groups pending.  <br /></td></tr>
-<tr class="memitem:ad9f97a8fe72e959fdf9de889dc9eaa88" id="r_ad9f97a8fe72e959fdf9de889dc9eaa88"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad9f97a8fe72e959fdf9de889dc9eaa88">Update</a> (params object[] facts)</td></tr>
+<tr class="memitem:ad9f97a8fe72e959fdf9de889dc9eaa88" id="r_ad9f97a8fe72e959fdf9de889dc9eaa88"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad9f97a8fe72e959fdf9de889dc9eaa88">Update</a> (params object[] facts)</td></tr>
 <tr class="memdesc:ad9f97a8fe72e959fdf9de889dc9eaa88"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates each fact independently and returns this engine for fluent chaining. A still-valid match may fire again once for a new fact revision; updates coalesce while its activation is pending.  <br /></td></tr>
-<tr class="memitem:ab0731188389c8c8348593c6283e306ce" id="r_ab0731188389c8c8348593c6283e306ce"><td class="memItemLeft"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab0731188389c8c8348593c6283e306ce">Update</a> (object fact, string? propertyName)</td></tr>
+<tr class="memitem:ab0731188389c8c8348593c6283e306ce" id="r_ab0731188389c8c8348593c6283e306ce"><td class="memItemLeft"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab0731188389c8c8348593c6283e306ce">Update</a> (object fact, string? propertyName)</td></tr>
 <tr class="memdesc:ab0731188389c8c8348593c6283e306ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates one fact, optionally providing the changed property name for dependency-aware reevaluation. A still-valid match may fire again once for this new revision; repeated updates while pending keep one activation.  <br /></td></tr>
 <tr class="memitem:a54c65c00ea19bf30d1d222e5f86713a3" id="r_a54c65c00ea19bf30d1d222e5f86713a3"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a54c65c00ea19bf30d1d222e5f86713a3">RollbackLastPublishedBatch</a> ()</td></tr>
 <tr class="memdesc:a54c65c00ea19bf30d1d222e5f86713a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rolls back the most recently committed and not-yet-rolled-back published batch.  <br /></td></tr>
@@ -162,6 +168,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a45ed9b79fc9b9b70baa52605f4e2e579"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes a rule from the Rete network based on its name. This method removes any alpha memories associated with the specified rule name from the alpha registry, removes any activations associated with the rule from the agenda, and removes the terminal node for the rule from the network. The method also prunes any orphaned nodes that may result from the removal of the terminal node, ensuring that the network remains clean and efficient. This allows for dynamic modification of the Rete network by removing rules that are no longer needed or relevant, while maintaining the integrity of the network.  <br /></td></tr>
 <tr class="memitem:a5a8c8aa05c56f4f5dccb3de993e8e8d3" id="r_a5a8c8aa05c56f4f5dccb3de993e8e8d3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5a8c8aa05c56f4f5dccb3de993e8e8d3">DebugPrintNetwork</a> (object fact)</td></tr>
 <tr class="memdesc:a5a8c8aa05c56f4f5dccb3de993e8e8d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">A debugging method to visualize the flow of a fact through the Rete network. This method prints out the structure of the network and how the specified fact is processed at each node.  <br /></td></tr>
+<tr class="memitem:abda346ceb2b588f2dcd8d9378535ca0f" id="r_abda346ceb2b588f2dcd8d9378535ca0f"><td class="memItemLeft"><a class="el" href="class_rete_core_1_1_visualization_1_1_rete_graph_model.html">ReteGraphModel</a>&#160;</td><td class="memItemRight"><a class="el" href="#abda346ceb2b588f2dcd8d9378535ca0f">BuildNetworkGraph</a> ()</td></tr>
+<tr class="memdesc:abda346ceb2b588f2dcd8d9378535ca0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds an exporter-agnostic graph model of the current Rete network, suitable for rendering with any <a class="el" href="interface_rete_core_1_1_visualization_1_1_i_rete_graph_exporter.html" title="Defines a contract for rendering a ReteGraphModel into a specific textual graph format,...">IReteGraphExporter</a> implementation (e.g. DOT, Mermaid, or HTML). Shared nodes - such as beta memories reused across multiple rules via Beta-Node Sharing - appear exactly once in the resulting model and are annotated with every rule name that flows through them. Each node also carries a point-in-time snapshot of its live fact/token count and, for nodes managed by the beta-node cache, its own individual cache hit/miss counts; the model carries the current beta-node cache hit/miss summary statistics for exporters that choose to render them; and each terminal node carries a point-in-time count of how many times its rule has fired (derived from the agenda's recorded "ActivationCompleted" activity).  <br /></td></tr>
+<tr class="memitem:ad514024ba6d170c659ecdac9ab431def" id="r_ad514024ba6d170c659ecdac9ab431def"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#ad514024ba6d170c659ecdac9ab431def">ExportNetworkGraph</a> (<a class="el" href="interface_rete_core_1_1_visualization_1_1_i_rete_graph_exporter.html">IReteGraphExporter</a> exporter)</td></tr>
+<tr class="memdesc:ad514024ba6d170c659ecdac9ab431def"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the current Rete network using the supplied exporter.  <br /></td></tr>
+<tr class="memitem:aad5a18956536a03c52183c6ebd71084f" id="r_aad5a18956536a03c52183c6ebd71084f"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#aad5a18956536a03c52183c6ebd71084f">ExportNetworkToDot</a> ()</td></tr>
+<tr class="memdesc:aad5a18956536a03c52183c6ebd71084f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the current Rete network as a Graphviz DOT digraph. The result can be written to a <code>.dot</code> file and rendered with Graphviz.  <br /></td></tr>
+<tr class="memitem:af3d3071961ede01965e7a1cd5492a4cb" id="r_af3d3071961ede01965e7a1cd5492a4cb"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#af3d3071961ede01965e7a1cd5492a4cb">ExportNetworkToMermaid</a> ()</td></tr>
+<tr class="memdesc:af3d3071961ede01965e7a1cd5492a4cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the current Rete network as a Mermaid flowchart. The result can be embedded directly in a Markdown document inside a <code>```mermaid</code> fence.  <br /></td></tr>
+<tr class="memitem:a95823401bbf146b6db515b3363f7bc04" id="r_a95823401bbf146b6db515b3363f7bc04"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a95823401bbf146b6db515b3363f7bc04">ExportNetworkToHtml</a> ()</td></tr>
+<tr class="memdesc:a95823401bbf146b6db515b3363f7bc04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exports the current Rete network as a single, self-contained, interactive HTML document viewable in any web browser. The page renders a pannable/zoomable node-link diagram using the <code>vis-network</code> library (loaded from a CDN), with terminal nodes and nodes shared across multiple rules (e.g. via Beta-Node Sharing) visually highlighted and labeled.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
@@ -187,6 +203,9 @@ Properties</h2></td></tr>
 <tr class="memdesc:acafeb7fdc79de478eff29b2070455c3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets committed metadata for published fact-change batches.  <br /></td></tr>
 <tr class="memitem:ae23b9c283ee079201ba9c40f8870b7b9" id="r_ae23b9c283ee079201ba9c40f8870b7b9"><td class="memItemLeft">IReadOnlyList&lt; <a class="el" href="class_rete_engine_1_1_rollback_side_effect_audit_entry.html">RollbackSideEffectAuditEntry</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ae23b9c283ee079201ba9c40f8870b7b9">RollbackSideEffectAudit</a><code> [get]</code></td></tr>
 <tr class="memdesc:ae23b9c283ee079201ba9c40f8870b7b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets side-effect audit entries observed during context-action execution.  <br /></td></tr>
+<tr class="memitem:ae9098ba56900c23bfe0bdef7076462ff" id="r_ae9098ba56900c23bfe0bdef7076462ff"><td class="memItemLeft">ReteCore.Telemetry.? INetworkActivitySink&#160;</td><td class="memItemRight"><a class="el" href="#ae9098ba56900c23bfe0bdef7076462ff">LiveActivitySink</a><code> [get]</code></td></tr>
+<tr class="memitem:a585bcf5e84cbccb8eb6f00724286b9d1" id="r_a585bcf5e84cbccb8eb6f00724286b9d1"><td class="memItemLeft"><a class="el" href="namespace_rete_core_1_1_visualization.html#a694a740c09fcb942fde45b676b35f529">NetworkSnapshot</a>?&#160;</td><td class="memItemRight"><a class="el" href="#a585bcf5e84cbccb8eb6f00724286b9d1">LatestSnapshot</a><code> [get]</code></td></tr>
+<tr class="memdesc:a585bcf5e84cbccb8eb6f00724286b9d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the most recent snapshot taken with <a class="el" href="#af946d6e45960d9b3862571e0b0f6fb8d" title="Captures a frozen copy of the network now, on the calling thread, without any locking....">CaptureSnapshot</a>, or null. A new capture replaces it.  <br /></td></tr>
 <tr class="memitem:accbb192d569508aa6b173f56c0b1bcb6" id="r_accbb192d569508aa6b173f56c0b1bcb6"><td class="memItemLeft">BetaNodeRegistry?&#160;</td><td class="memItemRight"><a class="el" href="#accbb192d569508aa6b173f56c0b1bcb6">BetaNodeRegistry</a><code> [get]</code></td></tr>
 <tr class="memdesc:accbb192d569508aa6b173f56c0b1bcb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gets the beta node registry. Returns null if sharing is disabled.  <br /></td></tr>
 <tr class="memitem:af3ffd897ad5fb72b342589a912b5d9e0" id="r_af3ffd897ad5fb72b342589a912b5d9e0"><td class="memItemLeft">IReadOnlyList&lt; <a class="el" href="namespace_rete_core.html#a7751b31e92d72a7fe93539c185894689">AgendaGroupActivityRecord</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#af3ffd897ad5fb72b342589a912b5d9e0">AgendaGroupActivityLog</a><code> [get]</code></td></tr>
@@ -208,8 +227,8 @@ Events</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The <a class="el" href="class_rete_engine_1_1_rete_engine.html" title="The ReteEngine class represents the core of a Rete-based rule engine, responsible for managing the Re...">ReteEngine</a> class represents the core of a Rete-based rule engine, responsible for managing the Rete network, working memory, and agenda. It provides methods for asserting, retracting, and refreshing facts, as well as firing rules based on the current state of the network. The <a class="el" href="class_rete_engine_1_1_rete_engine.html" title="The ReteEngine class represents the core of a Rete-based rule engine, responsible for managing the Re...">ReteEngine</a> maintains a root node for the Rete network, an agenda for pending activations, and a working memory to store asserted facts. It also allows for dynamic modification of the network, such as adding terminal nodes and removing rules. The <a class="el" href="class_rete_engine_1_1_rete_engine.html" title="The ReteEngine class represents the core of a Rete-based rule engine, responsible for managing the Re...">ReteEngine</a> serves as the main interface for interacting with the Rete-based rule engine, enabling users to define rules, manage facts, and execute the inference process effectively. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ab5c16fff242284a2bbb56342841c0624" name="ab5c16fff242284a2bbb56342841c0624"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab5c16fff242284a2bbb56342841c0624">&#9670;&#160;</a></span>ReteEngine() <span class="overload">[1/2]</span></h2>
+<a id="abf0849d184460145a8c7f6d0b0ced0d7" name="abf0849d184460145a8c7f6d0b0ced0d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf0849d184460145a8c7f6d0b0ced0d7">&#9670;&#160;</a></span>ReteEngine() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -222,7 +241,12 @@ Events</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enableConditionTraceLogging</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enableConditionTraceLogging</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enableBetaNodeStatisticsTracking</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -232,6 +256,7 @@ Events</h2></td></tr>
   <table class="params">
     <tr><td class="paramname">enableBetaNodeSharing</td><td>If true (default), rules with identical prefixes share nodes.</td></tr>
     <tr><td class="paramname">enableConditionTraceLogging</td><td>If true, condition trace logging is enabled.</td></tr>
+    <tr><td class="paramname">enableBetaNodeStatisticsTracking</td><td>If true, the beta-node registry collects cache hit/miss statistics. Default is false.</td></tr>
   </table>
   </dd>
 </dl>
@@ -296,7 +321,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.Assert </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.Assert </td>
           <td>(</td>
           <td class="paramtype">params object[]</td>          <td class="paramname"><span class="paramname"><em>facts</em></span></td><td>)</td>
           <td></td>
@@ -338,6 +363,58 @@ Events</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The fluent interface for defining the start of a rule.</dd></dl>
+
+</div>
+</div>
+<a id="abda346ceb2b588f2dcd8d9378535ca0f" name="abda346ceb2b588f2dcd8d9378535ca0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abda346ceb2b588f2dcd8d9378535ca0f">&#9670;&#160;</a></span>BuildNetworkGraph()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_rete_core_1_1_visualization_1_1_rete_graph_model.html">ReteGraphModel</a> ReteEngine.ReteEngine.BuildNetworkGraph </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Builds an exporter-agnostic graph model of the current Rete network, suitable for rendering with any <a class="el" href="interface_rete_core_1_1_visualization_1_1_i_rete_graph_exporter.html" title="Defines a contract for rendering a ReteGraphModel into a specific textual graph format,...">IReteGraphExporter</a> implementation (e.g. DOT, Mermaid, or HTML). Shared nodes - such as beta memories reused across multiple rules via Beta-Node Sharing - appear exactly once in the resulting model and are annotated with every rule name that flows through them. Each node also carries a point-in-time snapshot of its live fact/token count and, for nodes managed by the beta-node cache, its own individual cache hit/miss counts; the model carries the current beta-node cache hit/miss summary statistics for exporters that choose to render them; and each terminal node carries a point-in-time count of how many times its rule has fired (derived from the agenda's recorded "ActivationCompleted" activity). </p>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="class_rete_core_1_1_visualization_1_1_rete_graph_model.html" title="An intermediate, exporter-agnostic representation of a Rete network graph. This model is produced by ...">ReteGraphModel</a> describing the current network structure.</dd></dl>
+
+</div>
+</div>
+<a id="af946d6e45960d9b3862571e0b0f6fb8d" name="af946d6e45960d9b3862571e0b0f6fb8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af946d6e45960d9b3862571e0b0f6fb8d">&#9670;&#160;</a></span>CaptureSnapshot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_rete_core_1_1_visualization.html#a694a740c09fcb942fde45b676b35f529">NetworkSnapshot</a> ReteEngine.ReteEngine.CaptureSnapshot </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_rete_core_1_1_visualization_1_1_network_snapshot_options.html">NetworkSnapshotOptions</a>?</td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">null</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Captures a frozen copy of the network now, on the calling thread, without any locking. Call it from the thread that drives the engine, between operations (or from a rule action to capture mid-fire state). From any other thread use <a class="el" href="#a316a2fc61be2de054d21f7172ac4f246" title="Requests a snapshot from any thread. The engine takes it on its own thread at the start of its next o...">RequestSnapshotAsync</a>. Requires <a class="el" href="class_rete_engine_1_1_rete_engine_options.html#a143c99534d0f968a2dd109ef4ca12a21" title="Gets or sets whether CaptureSnapshot and RequestSnapshotAsync are available. Disabled by default....">ReteEngineOptions.EnableSnapshots</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">options</td><td>What to capture; null uses the defaults.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An immutable snapshot that no longer depends on the engine.</dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">InvalidOperationException</td><td>Snapshots are not enabled.</td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -411,7 +488,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.DefineAgendaGroup </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.DefineAgendaGroup </td>
           <td>(</td>
           <td class="paramtype">String</td>          <td class="paramname"><span class="paramname"><em>groupName</em></span></td><td>)</td>
           <td></td>
@@ -420,6 +497,25 @@ Events</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Registers an agenda group for later use by rules and firing operations. <span class="tt">MAIN</span> is registered by default. </p>
+
+</div>
+</div>
+<a id="afbc3adf6ace3f426a1e72d54a52b84a6" name="afbc3adf6ace3f426a1e72d54a52b84a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbc3adf6ace3f426a1e72d54a52b84a6">&#9670;&#160;</a></span>DisableLiveActivityTracking()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ReteEngine.ReteEngine.DisableLiveActivityTracking </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Stops live activity reporting if this engine's sink is the active one. </p>
 
 </div>
 </div>
@@ -442,6 +538,92 @@ Events</h2></td></tr>
 
 </div>
 </div>
+<a id="ad514024ba6d170c659ecdac9ab431def" name="ad514024ba6d170c659ecdac9ab431def"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad514024ba6d170c659ecdac9ab431def">&#9670;&#160;</a></span>ExportNetworkGraph()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string ReteEngine.ReteEngine.ExportNetworkGraph </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="interface_rete_core_1_1_visualization_1_1_i_rete_graph_exporter.html">IReteGraphExporter</a></td>          <td class="paramname"><span class="paramname"><em>exporter</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exports the current Rete network using the supplied exporter. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">exporter</td><td>The exporter used to render the graph (e.g. <a class="el" href="class_rete_core_1_1_visualization_1_1_dot_graph_exporter.html" title="Renders a ReteGraphModel as a Graphviz DOT digraph. Terminal nodes are rendered in green,...">DotGraphExporter</a> or <a class="el" href="class_rete_core_1_1_visualization_1_1_mermaid_graph_exporter.html" title="Renders a ReteGraphModel as a Mermaid flowchart (graph TD). Terminal nodes and nodes shared by more t...">MermaidGraphExporter</a>).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The rendered graph as a string in the exporter's target format.</dd></dl>
+
+</div>
+</div>
+<a id="aad5a18956536a03c52183c6ebd71084f" name="aad5a18956536a03c52183c6ebd71084f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad5a18956536a03c52183c6ebd71084f">&#9670;&#160;</a></span>ExportNetworkToDot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string ReteEngine.ReteEngine.ExportNetworkToDot </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exports the current Rete network as a Graphviz DOT digraph. The result can be written to a <code>.dot</code> file and rendered with Graphviz. </p>
+<dl class="section return"><dt>Returns</dt><dd>A string containing the DOT representation of the network.</dd></dl>
+
+</div>
+</div>
+<a id="a95823401bbf146b6db515b3363f7bc04" name="a95823401bbf146b6db515b3363f7bc04"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95823401bbf146b6db515b3363f7bc04">&#9670;&#160;</a></span>ExportNetworkToHtml()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string ReteEngine.ReteEngine.ExportNetworkToHtml </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exports the current Rete network as a single, self-contained, interactive HTML document viewable in any web browser. The page renders a pannable/zoomable node-link diagram using the <code>vis-network</code> library (loaded from a CDN), with terminal nodes and nodes shared across multiple rules (e.g. via Beta-Node Sharing) visually highlighted and labeled. </p>
+<dl class="section return"><dt>Returns</dt><dd>A string containing the complete HTML document.</dd></dl>
+
+</div>
+</div>
+<a id="af3d3071961ede01965e7a1cd5492a4cb" name="af3d3071961ede01965e7a1cd5492a4cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af3d3071961ede01965e7a1cd5492a4cb">&#9670;&#160;</a></span>ExportNetworkToMermaid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string ReteEngine.ReteEngine.ExportNetworkToMermaid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Exports the current Rete network as a Mermaid flowchart. The result can be embedded directly in a Markdown document inside a <code>```mermaid</code> fence. </p>
+<dl class="section return"><dt>Returns</dt><dd>A string containing the Mermaid representation of the network.</dd></dl>
+
+</div>
+</div>
 <a id="aa629ff925f0d4e68241ff96751c96e44" name="aa629ff925f0d4e68241ff96751c96e44"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa629ff925f0d4e68241ff96751c96e44">&#9670;&#160;</a></span>FireAll()</h2>
 
@@ -449,7 +631,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.FireAll </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.FireAll </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -469,7 +651,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.FireGroup </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.FireGroup </td>
           <td>(</td>
           <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>groupName</em></span></td><td>)</td>
           <td></td>
@@ -488,7 +670,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.FocusAgendaGroup </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.FocusAgendaGroup </td>
           <td>(</td>
           <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>groupName</em></span></td><td>)</td>
           <td></td>
@@ -698,6 +880,38 @@ Events</h2></td></tr>
 
 </div>
 </div>
+<a id="a316a2fc61be2de054d21f7172ac4f246" name="a316a2fc61be2de054d21f7172ac4f246"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a316a2fc61be2de054d21f7172ac4f246">&#9670;&#160;</a></span>RequestSnapshotAsync()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Task&lt; <a class="el" href="namespace_rete_core_1_1_visualization.html#a694a740c09fcb942fde45b676b35f529">NetworkSnapshot</a> &gt; ReteEngine.ReteEngine.RequestSnapshotAsync </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_rete_core_1_1_visualization_1_1_network_snapshot_options.html">NetworkSnapshotOptions</a>?</td>          <td class="paramname"><span class="paramname"><em>options</em></span><span class="paramdefsep"> = </span><span class="paramdefval">null</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Requests a snapshot from any thread. The engine takes it on its own thread at the start of its next operation (Assert, Retract, Update, Refresh, FireAll, FireGroup or a property change), so the only pause is the copy itself and nothing is locked at any other time. The task completes once the engine next runs an operation; an idle engine does not complete it until then. A request made while another is pending shares that request (and its options). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">options</td><td>What to capture; null uses the defaults.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A task that completes with the snapshot.</dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">InvalidOperationException</td><td>Snapshots are not enabled.</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="a4030fe3317a95ff23f4b45059a8419e4" name="a4030fe3317a95ff23f4b45059a8419e4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4030fe3317a95ff23f4b45059a8419e4">&#9670;&#160;</a></span>Retract()</h2>
 
@@ -705,7 +919,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.Retract </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.Retract </td>
           <td>(</td>
           <td class="paramtype">params object[]</td>          <td class="paramname"><span class="paramname"><em>facts</em></span></td><td>)</td>
           <td></td>
@@ -783,7 +997,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.Update </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.Update </td>
           <td>(</td>
           <td class="paramtype">object</td>          <td class="paramname"><span class="paramname"><em>fact</em></span>, </td>
         </tr>
@@ -815,7 +1029,7 @@ Events</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab5c16fff242284a2bbb56342841c0624">ReteEngine</a> ReteEngine.ReteEngine.Update </td>
+          <td class="memname"><a class="el" href="#abf0849d184460145a8c7f6d0b0ced0d7">ReteEngine</a> ReteEngine.ReteEngine.Update </td>
           <td>(</td>
           <td class="paramtype">params object[]</td>          <td class="paramname"><span class="paramname"><em>facts</em></span></td><td>)</td>
           <td></td>
@@ -929,6 +1143,53 @@ Events</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Gets or sets whether per-evaluation diagnostic trace output (e.g. "[DEBUG:...] Result: ...") is written to the console for conditions and joins built through the fluent API. This is disabled by default: the fluent builder overloads use System.Runtime.CompilerServices.CallerArgumentExpressionAttribute to automatically capture a human-readable label for every condition/join lambda, but that label capture alone should not cause console output on every single rule evaluation. Enable this only for interactive debugging, since it adds significant overhead (console I/O on every fact/token evaluation). Setting this also toggles diagnostic console tracing in the agenda and beta-node registry. </p>
+
+</div>
+</div>
+<a id="a585bcf5e84cbccb8eb6f00724286b9d1" name="a585bcf5e84cbccb8eb6f00724286b9d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a585bcf5e84cbccb8eb6f00724286b9d1">&#9670;&#160;</a></span>LatestSnapshot</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_rete_core_1_1_visualization.html#a694a740c09fcb942fde45b676b35f529">NetworkSnapshot</a>? ReteEngine.ReteEngine.LatestSnapshot</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Gets the most recent snapshot taken with <a class="el" href="#af946d6e45960d9b3862571e0b0f6fb8d" title="Captures a frozen copy of the network now, on the calling thread, without any locking....">CaptureSnapshot</a>, or null. A new capture replaces it. </p>
+
+</div>
+</div>
+<a id="ae9098ba56900c23bfe0bdef7076462ff" name="ae9098ba56900c23bfe0bdef7076462ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9098ba56900c23bfe0bdef7076462ff">&#9670;&#160;</a></span>LiveActivitySink</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ReteCore.Telemetry.? INetworkActivitySink ReteEngine.ReteEngine.LiveActivitySink</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Gets the live activity sink installed by this engine, or null when live activity tracking is disabled. </p>
 
 </div>
 </div>

@@ -1029,7 +1029,10 @@ WARN_LOGFILE           =
 INPUT                  = . \
                          DOXY_README.md \
                          C:/Users/steve/source/repos/ReteRaven/ReteEngine \
-                         "C:\Users\steve\source\repos\ReteRaven\ReteCore"
+                         "C:\Users\steve\source\repos\ReteRaven\ReteCore" \
+                         "C:\Users\steve\source\repos\ReteRaven\ReteCore" \
+                         "C:\Users\steve\source\repos\ReteRaven\ReteCore\Telemetry" \
+                         "C:\Users\steve\source\repos\ReteRaven\ReteCore\Visualization"
 
 # This tag can be used to specify the character encoding of the source files
 # that Doxygen parses. Internally Doxygen uses the UTF-8 encoding. Doxygen uses

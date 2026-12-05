@@ -11,5 +11,6 @@ var searchData=
   ['betamemory_2ecs_8',['BetaMemory.cs',['../_beta_memory_8cs.html',1,'']]],
   ['betanoderegistry_9',['BetaNodeRegistry',['../class_rete_core_1_1_beta_node_registry.html',1,'ReteCore.BetaNodeRegistry'],['../class_rete_engine_1_1_rete_engine.html#accbb192d569508aa6b173f56c0b1bcb6',1,'ReteEngine.ReteEngine.BetaNodeRegistry']]],
   ['betanoderegistry_2ecs_10',['BetaNodeRegistry.cs',['../_beta_node_registry_8cs.html',1,'']]],
-  ['builder_20improvements_11',['Aggregation and rule-builder improvements',['../md__r_e_l_e_a_s_e___n_o_t_e_s.html#autotoc_md52',1,'']]]
+  ['builder_20improvements_11',['Aggregation and rule-builder improvements',['../md__r_e_l_e_a_s_e___n_o_t_e_s.html#autotoc_md52',1,'']]],
+  ['buildnetworkgraph_12',['BuildNetworkGraph',['../class_rete_engine_1_1_rete_engine.html#abda346ceb2b588f2dcd8d9378535ca0f',1,'ReteEngine::ReteEngine']]]
 ];

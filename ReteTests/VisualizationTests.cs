@@ -64,9 +64,33 @@ namespace ReteTests
         }
 
         /// <summary>
-        /// Test 2: Every node id referenced by an edge must correspond to a node present in the model, 
-        /// ensuring the walker never emits a dangling edge.
+        /// JsonGraphExporter should round-trip the graph's nodes and edges, and should match
+        /// IReteGraphExporter.Export through the engine's generic ExportNetworkGraph.
         /// </summary>
+        [Fact]
+        public void JsonGraphExporter_RoundTripsNodesAndEdges()
+        {
+            _engine.Begin("Rule1")
+                .Where<Product>("P", p => p.Category == "Electronics")
+                .Then(t => { });
+            var model = _engine.BuildNetworkGraph();
+            var exporter = new JsonGraphExporter();
+
+            string json = exporter.Export(model);
+            string viaEngine = _engine.ExportNetworkGraph(exporter);
+
+            Assert.Equal(json, viaEngine);
+            var loaded = System.Text.Json.JsonSerializer.Deserialize<ReteGraphModel>(json, new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+                PreferredObjectCreationHandling = System.Text.Json.Serialization.JsonObjectCreationHandling.Populate
+            });
+            Assert.NotNull(loaded);
+            Assert.Equal(model.Nodes.Count, loaded!.Nodes.Count);
+            Assert.Equal(model.Edges.Count, loaded.Edges.Count);
+            Assert.Contains(loaded.Nodes, n => n.NodeKind == "TerminalNode" && n.RuleNames.Contains("Rule1"));
+        }
+
         [Fact]
         public void BuildNetworkGraph_AllEdgeEndpoints_ReferenceKnownNodes()
         {

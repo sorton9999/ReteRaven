@@ -1,5 +1,7 @@
 var dir_526b46b88c82c000d5c6aa6a0cbb453a =
 [
+    [ "Telemetry", "dir_d8e4cec132440e8a2ed96b960577db4c.html", "dir_d8e4cec132440e8a2ed96b960577db4c" ],
+    [ "Visualization", "dir_e49748dbd3cd789e6b598d8320b7bd29.html", "dir_e49748dbd3cd789e6b598d8320b7bd29" ],
     [ "Activation.cs", "_activation_8cs.html", "_activation_8cs" ],
     [ "Agenda.cs", "_agenda_8cs.html", "_agenda_8cs" ],
     [ "AgendaFocusStackChangedEventArgs.cs", "_agenda_focus_stack_changed_event_args_8cs.html", "_agenda_focus_stack_changed_event_args_8cs" ],
